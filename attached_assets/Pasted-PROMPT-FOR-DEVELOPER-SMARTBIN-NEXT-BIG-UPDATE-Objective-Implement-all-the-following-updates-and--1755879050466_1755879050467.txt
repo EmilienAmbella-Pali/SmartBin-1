@@ -1,0 +1,126 @@
+PROMPT FOR DEVELOPER (SMARTBIN NEXT BIG UPDATE)
+
+Objective: Implement all the following updates and features for the SmartBin application.
+
+1) UI/UX Changes
+
+Bin Editing & Other Inputs at Top:
+On the main screen, move the “add/edit bins” section and related input boxes to appear above the main calendar. The calendar should appear below them, requiring users to scroll down.
+
+Scroll Indicator:
+On the right side of the screen, add a visible vertical scrolling indicator/line showing there is more content below.
+
+2) Language Selection
+
+At the top right corner of the property profile selection screen, add rounded corner flag buttons: English (UK), French, Spanish, Chinese.
+
+On hover: flag button slightly enlarges.
+
+On click: app switches all visible text to selected language while keeping all functionality identical.
+
+3) Branding
+
+Add SmartBin logo as large background logo on login screen and prominently on main profile screen and calendar view.
+
+4) Bin Types & Colors
+
+Bin Type Input: Textbox placeholder should display examples: “General waste, recycling, paper, glass…”
+
+Color Shades: Match UK standard bin colors 100% accurately: green, brown, blue, black/grey.
+
+5) Multiple Phone Numbers
+
+Allow up to 5 phone numbers per property profile with dropdown country code selector.
+
+Country code button: small box attached to left of phone textbox, shows flag + country code (default UK +44).
+
+On click: dropdown list of all countries with flag + code, scrollable and stays within screen frame.
+
+6) Multiple Email Addresses
+
+Email notifications:
+
+Option to Continue with Google (auto-fill email if user chooses).
+
+If user manually enters an email, allow adding multiple addresses.
+
+Add blue rounded plus button at end of the last email textbox.
+
+Tooltip on hover: “Add email below”.
+
+Only visible on the lowest email field.
+
+If more than one email exists, also show minus button beside plus to delete a specific email field (tooltip: “Delete email”).
+
+7) Calendar & Reminder Logic
+
+Bin Creation & Reminder Automation:
+Remove current manual reminder selection boxes. Instead:
+
+On bin creation/edit save, send immediate confirmation:
+Hello! Your [bin color] bin has been created!
+
+On day before collection (5 PM):
+Hello, your [bin color] bin collection is due tomorrow!
+
+On day of collection (6 AM):
+Hello, your [bin color] bin is due today!
+
+All reminders sent to all numbers/emails entered.
+
+Welcome Email for First Bin:
+On a user’s first bin creation, send a welcome email plus the confirmation message above.
+Welcome email text:
+
+Welcome to SmartBin! 🚮
+You're just a few steps away from effortless bin management! 🎉
+Get Started:
+1. Add your address and select your bin colours with designated collection dates.
+2. Add phone numbers for all residents to stay informed.
+Stay on Track:
+Receive timely bin collection reminders:
+- Day-before notifications to plan ahead
+- Morning reminders to ensure you're ready
+Sign up now and enjoy a smarter way to manage your waste! 💚
+
+8) Mini Calendar UI for Bin Date Selection
+
+When editing/creating bin:
+
+Instead of free text, use a calendar popup (rounded box with calendar icon).
+
+Mini calendar allows selecting multiple dates; selected dates highlighted in same color as bin.
+
+Clicking selected date toggles it off/on.
+
+Emails/SMS triggered according to these dates.
+
+9) AI Camera Advanced Feature
+
+Add “SCAN YOUR PAPER CALENDAR” button.
+
+Lets users upload an image or use phone/laptop camera.
+
+System processes image to detect bin colors/dates and auto-populate app calendar.
+
+After processing, still ask user preferred notification method (email/SMS/both).
+
+Processed bins follow same logic as manually created bins (welcome + confirmation + reminders).
+
+Design Notes:
+
+All new buttons/icons must have rounded corners and maintain consistent visual style.
+
+Ensure responsiveness for mobile and desktop.
+
+Scroll dropdowns and modals must stay fully visible on screen.
+
+Deliverables:
+
+Fully working implementation with UI updates, automated reminder logic, multilingual support, logo branding, email/phone multiple-input handling, AI schedule scan feature.
+
+End of Prompt
+
+How to Use:
+
+Paste this entire block into Replit for your developer. It consolidates every request you made into a structured specification.

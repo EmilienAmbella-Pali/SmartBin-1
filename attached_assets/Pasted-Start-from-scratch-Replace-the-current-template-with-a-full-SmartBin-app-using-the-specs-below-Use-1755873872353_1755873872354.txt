@@ -1,0 +1,478 @@
+Start from scratch. Replace the current template with a full SmartBin app using the specs below.
+Use the reference images I’ve already uploaded only as visual guidance (logo placement, background logo on calendar, country code dropdown style, mini calendar selector look-and-feel, general proportions). Do not copy any text from those images, only their style and layout intent.
+
+1) Product Summary
+
+SmartBin is a web app that helps households and organizations manage bin collections:
+
+Multiple profiles per account (e.g., per property/household).
+
+Bin creation & editing with multiple colour selections at once.
+
+Mini calendar to pick exact collection dates (and optional recurrence).
+
+Automated reminders by Email (SendGrid) and SMS (Twilio):
+
+Day-before at 17:00 (5pm) local time.
+
+Day-of at 06:00 (6am) local time.
+
+Google Calendar–style main calendar (month/week toggle), events are colour-coded to bin colours.
+
+Full translation (i18n) — everything translates based on language selection, except user-typed fields.
+
+AI “Scan your paper calendar”: upload or take a photo of a paper schedule → detect coloured dates → propose auto-import of dates/bins for quick setup.
+
+2) Tech Stack
+
+Frontend: React + TypeScript + Vite, Tailwind CSS, shadcn/ui, TanStack Query, i18next (or react-i18next) for i18n, date-fns (or dayjs), Framer Motion (hover animations), lucide-react icons.
+
+Phone input: react-phone-number-input (or equivalent) with flags and country code dropdown.
+
+Calendar: FullCalendar (React) or a custom month/week calendar with keyboard navigation.
+
+Backend: FastAPI (Python), SQLAlchemy (or SQLModel), Alembic migrations, PostgreSQL.
+
+Scheduling: APScheduler (server-side cron jobs).
+
+Auth: Email/password with JWT (access + refresh), OAuth via Authlib (Google, GitHub, Facebook, X/Twitter, Yahoo; include Replit Auth only if running on Replit), password hashing via passlib/bcrypt.
+
+Email: SendGrid (transactional templates).
+
+SMS: Twilio (E.164 formatting, regulatory-safe; send only to verified/allowed destinations).
+
+OCR/Computer Vision (AI Scan): Server: OpenCV + Tesseract (pytesseract).
+(If server deps are heavy, implement a first pass with client-side Tesseract.js + colour clustering, then fall back to server.)
+
+3) UX & Pages (High Level)
+3.1 Authentication
+
+Sign In / Sign Up page uses the same layout style as Replit’s sign-in (centered, stacked provider buttons, modern).
+
+Do not display any text in the app that mentions Replit or any external provider as a source or template.
+
+Sign Up options:
+
+Email + Password (manual).
+
+OAuth buttons: Google, GitHub, Facebook, X (Twitter), Yahoo (purple), and Replit (optional, if supported in environment).
+
+Correct logos on each button.
+
+Sign In options mirror Sign Up.
+
+Forgot Password? link under password:
+
+Opens a Reset Password page to enter a registered email.
+
+Backend endpoint generates a secure token (short TTL, single-use), emails reset link.
+
+Reset link → New Password page (validate strength, confirm match), invalidate token on use.
+
+Security: show generic success (“If that email exists, we’ve sent a reset link”) to prevent account enumeration.
+
+Language buttons (flags) appear on this page and set the language globally (persisted).
+
+3.2 Profile Selection
+
+After sign-in:
+
+Show Profiles (cards with large SmartBin logo and profile name).
+
+Buttons: Create Profile, Edit, Delete.
+
+Creating a profile requires at least: Profile Name (user-typed, never translated), Address (optional), Time Zone (required), Default Language, Default notification methods, Residents’ contacts (emails & phone numbers).
+
+Logo sizing on this page: enlarged consistent with the reference images and bold labels.
+
+3.3 Main (per Profile)
+
+Top section: “Add Bin & Collection Schedule” (rename from “Add Bin & Management”).
+
+Place add/edit bin panel at the very top, calendar below.
+
+Add a subtle vertical scroll indicator on the right edge (a thin line or gradient that becomes visible when content overflows) to signal users can scroll down.
+
+SmartBin logo as background overlay on the calendar:
+
+Remove any pre-existing background logo layers.
+
+Place a large, semi-transparent SmartBin logo “smack bang” centered over the calendar but behind the date numbers — visible yet non-intrusive. Follow the look intent from the reference “fireworks” image but keep the app’s current style (not the fireworks itself).
+
+Fully responsive — no clipping or overlap issues at any viewport.
+
+4) Internationalization (i18n)
+
+Absolutely every piece of UI text must translate when a language is selected (English, French, Spanish, Chinese to start). That includes:
+
+Page titles, buttons, labels, help text, toasts, dialog titles, empty states, error messages, client-side validation messages, email/SMS copy (see below).
+
+The only text that must never be translated:
+
+User-typed Profile Name.
+
+User-typed Bin Name/Description.
+
+Persist selected language across sessions (user setting + local storage fallback).
+
+Provide translation JSONs and wrap all strings via i18next.
+
+5) Bin Creation & Editing (Top Panel)
+5.1 General Form
+
+Name/Description (text input). Placeholder prompt (translatable) e.g.:
+“Bin type, e.g., General waste, recycling, paper, glass…”
+Note: Actual user-typed text is not translated.
+
+Bin Type options (radio or segmented control):
+
+Residential Waste
+
+Commercial Waste
+
+Clinical Waste
+
+Industrial Waste
+
+Bin Colours (multi-select):
+
+The options include: Blue, Brown, Green, Black/Grey, Yellow, Pink, Orange, Purple (and Grey if separate from Black).
+
+Residential preset comprises typical UK colours: Blue, Brown, Green, Black/Grey.
+
+Accurate UK shades via design tokens (adjustable in a single file). Start with:
+
+Blue: #1F6FB2
+
+Brown: #6B4E2E
+
+Green: #2E7D32
+
+Black: #2B2B2B
+
+Grey: #6E6E6E
+
+Yellow: #FFC400
+
+Pink: #E91E63
+
+Orange: #F57C00
+
+Purple: #6A1B9A
+
+UI for each colour option: Bin icon (same silhouette as app logo) filled in that colour + colour name text to its right.
+Hover/Focus animation (Framer Motion):
+
+Slight scale-up & highlight.
+
+Lid opens as part of the same animation.
+
+No descriptive text about contents beside colors (users decide contents via Name/Description).
+
+Multiple colours selectable simultaneously — all selected colours get the same schedule and notifications.
+
+5.2 Contacts (per Profile or per Bin)
+
+Emails: dynamic list with “+” (blue rounded square, same height as input) and “–” on the last row only.
+
+Hover tooltips: “add email below” and “delete email”.
+
+Phone Numbers: dynamic list like emails, but each row has a country code dropdown:
+
+A compact flag + code + small grey arrow box attached to the left of the phone input (same height).
+
+Clicking opens a scrollable dropdown (anchored so it never renders off-screen), with flags + codes sorted by:
+
+Most recently used / profile default,
+
+Likely locales (e.g., GB at top),
+
+Alphabetical by country name.
+
+Validate and store numbers in E.164 format.
+
+Limit to 5 numbers initially per profile/bin (configurable), but allow adding/removing rows.
+
+5.3 Collection Schedule (one unified control)
+
+Remove the old “Collection Frequency / Collection Day / Reminder Time” controls.
+
+Replace with a single rounded square button with a calendar icon labeled “Collection Schedule”.
+
+On click, open a mini calendar modal:
+
+Top center: current month name; left/right arrows to switch months.
+
+Users can click any dates to toggle selection (highlight dates matching the selected bin colour).
+
+Optional recurrence (small toggles in header or footer): Weekly / Fortnightly / Monthly — selecting one auto-populates future dates; user can still add/remove dates manually.
+
+Bottom-right “Save” button to confirm dates (sticky in mobile).
+
+Dates are saved to the bin and appear on the main calendar.
+
+6) Reminders & Messaging
+6.1 Message Timing (default)
+
+For each selected collection date:
+
+Send Day-Before (17:00) message.
+
+Send Day-Of (06:00) message.
+
+Times are in the profile’s time zone. Handle DST correctly.
+
+6.2 Channels
+
+Email: via SendGrid
+
+ENV: SENDGRID_API_KEY
+
+Templates (translatable):
+
+Welcome to SmartBin (sent once when the user creates their first bin):
+
+Welcome to SmartBin! 🚮
+You’re just a few steps away from effortless bin management! 🎉
+Get Started:
+1. Add your address and select your bin colours with designated collection dates.
+2. Add phone numbers for all residents to stay informed.
+Stay on Track:
+- Day-before notifications to plan ahead
+- Morning reminders to ensure you're ready
+
+
+Bin Created Confirmation: “Hello! Your {colour} bin has been created!”
+
+Day-Before Reminder (17:00): “Hello, your {colour} bin collection is due tomorrow!”
+
+Day-Of Reminder (06:00): “Hello, your {colour} bin collection is due today!”
+
+SMS: via Twilio
+
+ENV: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
+
+Copy mirrors the email templates (shortened if needed for SMS length).
+
+Multiple recipients: send to all phone numbers attached to the relevant profile/bin.
+
+Processing rules:
+
+If both Email and SMS are configured, send both.
+
+If only one is configured, send that one.
+
+If neither is configured, prompt the user to add at least one channel.
+
+6.3 Scheduler
+
+APScheduler runs tasks:
+
+Daily at 16:55 (profile time zone): enqueue all Day-Before 17:00 sends.
+
+Daily at 05:55: enqueue all Day-Of 06:00 sends.
+
+Use DB queries to find all bins with a collection on tomorrow (for 16:55) and today (for 05:55), per profile timezone.
+
+Log sends into a NotificationLog table (status, channel, timestamp, error if any).
+
+7) Main Calendar
+
+Google Calendar–style month/week toggle.
+
+Events are colour-coded per bin colour.
+
+Click an event → Edit Bin (same top panel form prefilled).
+
+Side panel (or modal) shows bins due on a selected date.
+
+Keyboard accessible, responsive layouts.
+
+8) Accessibility & Responsiveness
+
+All modals and panes must be fully visible on mobile — use internal scrolling, not off-screen content.
+
+Fix previously reported issue where top/bottom were cut off.
+
+Borders end before the viewport edge; ensure scroll inside the modal if content overflows.
+
+Focus states, skip links, ARIA labels, and keyboard navigation throughout.
+
+Flag dropdown: scrollable, never clipped off-screen.
+
+9) Internationalization Coverage (Critical)
+
+When a language is chosen on auth page, 100% of app text switches language across:
+
+All pages: auth, profiles, main, dialogs, tooltips, empty states, validation errors, toasts.
+
+Emails/SMS copy (choose language from profile’s default language; allow override).
+
+Never translate user-typed profile names or bin names/descriptions.
+
+10) Data Model (ERD – indicative)
+
+User(id, email, password_hash, created_at)
+
+OAuthAccount(id, user_id, provider, provider_user_id, access_token, refresh_token, expires_at)
+
+Profile(id, user_id, name, address, timezone, default_language, created_at)
+
+ContactEmail(id, profile_id, email)
+
+ContactPhone(id, profile_id, e164_number, country_code)
+
+Bin(id, profile_id, name, type: [residential|commercial|clinical|industrial], colors: string[], created_at)
+
+CollectionDate(id, bin_id, date) — one row per selected date
+
+ReminderRule(id, bin_id, recurrence: [none|weekly|fortnightly|monthly], rule_json nullable)
+
+NotificationPreference(id, profile_id, email_enabled, sms_enabled)
+
+NotificationLog(id, profile_id, bin_id, date, channel, status, error_message, created_at)
+
+Run Alembic migrations.
+
+11) API (examples)
+
+POST /auth/register (email, password) → user
+
+POST /auth/login → JWT access + refresh
+
+POST /auth/forgot-password → send reset email
+
+POST /auth/reset-password (token, new_password)
+
+GET /profiles / POST /profiles / PATCH /profiles/:id / DELETE /profiles/:id
+
+GET /profiles/:id/contacts / POST /profiles/:id/contacts (emails & phones)
+
+GET /bins?profile_id=... / POST /bins / PATCH /bins/:id / DELETE /bins/:id
+
+GET /bins/:id/collections / POST /bins/:id/collections (bulk dates)
+
+POST /scan (image upload) → parse proposal JSON (see §12)
+
+GET /calendar?profile_id=...&from=...&to=... → events
+
+POST /test-notification (debug endpoint; auth-guarded)
+
+JWT middleware, CORS, rate-limits, input validation with Pydantic.
+
+12) AI “Scan Your Paper Calendar”
+
+UI button: “SCAN YOUR PAPER CALENDAR” (visible on bin creation panel).
+
+Works on phone and laptop. Allow camera capture or image upload.
+
+MVP flow:
+
+User uploads/takes photo.
+
+Server (OpenCV + pytesseract) or client (Tesseract.js) detects coloured marks on a grid matching month layout, and reads month names/dates.
+
+Produce a preview UI:
+
+Detected dates per colour (e.g., Blue → [3, 17, 31], Brown → [10, 24], etc.).
+
+Let user confirm/edit detected dates and map each detected colour to SmartBin colour tokens.
+
+On confirm → create bins (if needed) and bulk insert CollectionDates.
+
+Ask how to receive reminders (email, SMS, or both); attach to profile/bin preferences.
+
+If detection confidence is low, fallback to manual mini calendar with suggested dates highlighted.
+
+13) Visual & Motion Details
+
+Bin colour selectors: use the SmartBin bin silhouette (same shape as app logo).
+Hover/focus → slight scale-up, subtle highlight glow, lid opens (single smooth animation).
+
+Logos:
+
+Auth + Profile pages: enlarged per reference image proportions relative to bold labels.
+
+Calendar background overlay: large, semi-transparent, centered, behind date numbers.
+
+Scroll indicator on main page right edge: a faint vertical line that becomes visible on overflow.
+
+14) Environment & Secrets
+
+DATABASE_URL (PostgreSQL)
+
+JWT_SECRET (strong)
+
+SendGrid: SENDGRID_API_KEY
+
+Twilio: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
+
+OAuth (enable all listed; fall back gracefully if not provided):
+
+Google: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+
+GitHub: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
+
+Facebook: FACEBOOK_APP_ID, FACEBOOK_APP_SECRET
+
+X/Twitter: TWITTER_CLIENT_ID, TWITTER_CLIENT_SECRET
+
+Yahoo: YAHOO_CLIENT_ID, YAHOO_CLIENT_SECRET
+
+(Optional) Replit: REPLIT_CLIENT_ID, REPLIT_CLIENT_SECRET
+
+If a provider is missing credentials, hide its button automatically.
+
+15) Quality, Security & Delivery
+
+Password hashing with bcrypt; JWT access + refresh; CSRF not needed for pure API + JWT, otherwise protect forms.
+
+Input validation everywhere (Pydantic & Zod), rate limiting on auth endpoints.
+
+Migrations via Alembic; seed minimal data for dev.
+
+Error handling & toasts with translated messages.
+
+Automated tests for:
+
+auth (register/login/forgot/reset),
+
+creating bins, adding multiple colours,
+
+selecting dates, recurrence expansion correctness,
+
+scheduler selects correct reminders at 17:00/06:00 in timezone,
+
+SendGrid/Twilio service stubs.
+
+16) Deliverables
+
+Complete FastAPI + React monorepo (or two folders backend/ & frontend/) with scripts:
+
+make dev or npm run dev for frontend; uvicorn app.main:app --reload for backend.
+
+.env.example listing all variables.
+
+README with setup, envs, run & build steps, and how to test reminders locally.
+
+All UI strings extracted into translation files; initial locales for en, fr, es, zh.
+
+17) Acceptance Criteria
+
+I can create an account via email+password and via any OAuth with credentials present.
+
+I can reset my password via email link and set a new one.
+
+Language switch on auth page translates the entire app immediately (except user-typed name/description).
+
+I can create a profile, add multiple emails and phone numbers (with country code dropdown), and set timezone.
+
+I can create a bin with multiple colours selected, choose dates via mini calendar, optionally add recurrence, and Save.
+
+Main calendar shows colour-coded events; clicking opens Edit Bin.
+
+At 17:00 day-before and 06:00 day-of, email/SMS reminders are sent with {colour} filled correctly (to all contacts).
+
+I can upload a paper schedule and it proposes detected coloured dates; I can confirm and import.
+
+Build it exactly as above. Replace the current template fully with this SmartBin implementation, using the uploaded reference images for style guidance (not verbatim content).

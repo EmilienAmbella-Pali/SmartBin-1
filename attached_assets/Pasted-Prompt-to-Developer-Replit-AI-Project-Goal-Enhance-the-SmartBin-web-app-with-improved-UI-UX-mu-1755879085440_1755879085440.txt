@@ -1,0 +1,116 @@
+Prompt to Developer / Replit AI:
+
+Project Goal:
+Enhance the SmartBin web app with improved UI/UX, multi-language support, automated bin collection notifications (SMS & email), and advanced features like AI-based schedule scanning.
+
+Changes Required:
+
+UI Layout Adjustments:
+
+Move the "Add/Edit Bin" form and related controls above the main calendar on the main screen.
+
+The calendar appears below these controls; the page should scroll vertically.
+
+Add a visible vertical scroll indicator on the right-hand side to make it obvious there’s more content below.
+
+Language Selector:
+
+At the top-right corner of the property profile selection page, add four language flag buttons: English 🇬🇧, French 🇫🇷, Spanish 🇪🇸, Chinese 🇨🇳.
+
+When clicked, the app text switches to that language while all functionality remains the same.
+
+Buttons should have rounded corners and slightly enlarge on hover inside a small box.
+
+Branding:
+
+Add a large SmartBin logo to the login screen background.
+
+Display the logo in the profile screen and main menu.
+
+Bin Editing Enhancements:
+
+Bin Types: In the bin name input placeholder, show: “e.g., General waste, Recycling, Paper, Glass”.
+
+Multiple Phone Numbers: Allow up to 5 phone numbers per profile, with dropdown country code selector (see point 6).
+
+Accurate Bin Colours: Ensure green, brown, blue, black/grey match real UK bin colour shades (use standard UK bin HEX codes).
+
+Automated Notifications (Replace Old Reminder System):
+
+Delete old “select your reminder time” options; instead:
+
+Send 3 automated messages per bin:
+
+When a bin is created or edited: “Hello! Your [bin colour] bin has been created!”
+
+Day before collection (5PM): “Hello, your [bin colour] bin collection is due tomorrow!”
+
+On collection day (6AM): “Hello, your [bin colour] bin is due today!”
+
+Initial welcome email:
+
+Welcome to SmartBin! 🚮  
+You're just a few steps away from effortless bin management! 🎉
+Get Started:
+1. Add your address and select your bin colours with designated collection dates.
+2. Add phone numbers for all residents to stay informed.
+Stay on Track:
+Receive timely bin collection reminders:
+- Day-before notifications to plan ahead
+- Morning reminders to ensure you're ready
+Sign up now and enjoy a smarter way to manage your waste! 💚
+
+
+If it's the user's first bin creation, send both the welcome email and creation confirmation. Otherwise, only send the creation confirmation.
+
+System should detect bin colour and insert it dynamically in messages.
+
+Email System Enhancements:
+
+Add “Continue with Google” option to auto-fill emails from Google account.
+
+Allow multiple emails with a blue “+” button (rounded square) to add new email fields and a “−” button to delete.
+
+Buttons only appear next to the last email field.
+
+Phone Number Input:
+
+In bin editing, attach a dropdown country code selector to phone number fields:
+
+Small box on left with flag + code (+44 UK default) and a grey arrow.
+
+Dropdown should show all countries with flags & codes, scrollable and within screen frame.
+
+Calendar Input:
+
+For selecting bin collection dates, replace free-text fields with a mini calendar pop-up:
+
+Show month/year at top, arrows to navigate months, click to select/deselect multiple dates.
+
+Selected dates should highlight in the bin’s colour.
+
+Advanced AI Camera Feature:
+
+Add a button “SCAN YOUR PAPER CALENDAR” in bin editing.
+
+User can take/upload an image of their paper schedule.
+
+System must analyze colours/dates on the schedule and automatically create the bin schedule.
+
+After processing, user still chooses email/SMS preferences.
+
+Should work on both desktop & mobile cameras.
+
+Important Technical Notes:
+
+Ensure the notification system supports multiple emails and phone numbers.
+
+Make sure the AI schedule scanner detects all UK bin colour schemes accurately.
+
+Implement a responsive design for desktop and mobile.
+
+Deliverables:
+
+Fully implemented and tested UI + backend for all changes above.
+
+Code should be modular, documented, and scalable.

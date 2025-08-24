@@ -1,0 +1,106 @@
+Improved Prompt:
+
+Goal: Update the SmartBin app with the following enhancements and feature changes:
+
+1) Profile Page Enhancements:
+
+On the "Create New Profile / Create New Household Profile" page:
+
+Add a three-dot menu (kebab icon) in the top-right corner of each profile card.
+
+When tapped, this menu must provide Edit and Delete options for the selected profile.
+
+Inside the profile creation/edit page:
+
+Remove the fields:
+
+Property Type
+
+Profile Name
+
+Add functionality:
+
+When the user starts typing their postcode and/or first line of address, provide a dropdown of matching accurate addresses (autocomplete) based on the postcode and region.
+
+This should integrate with an address lookup API (e.g., Google Places API, UK Postcode Address File API, or similar).
+
+2) Main Page – “Add Bin & Collection Schedule” Updates:
+
+A) Scan Paper Calendar – Camera Integration:
+
+The "Scan your paper calendar" → "Use camera / Take a photo now" button must:
+
+Open the device camera directly on click.
+
+Allow the user to take a picture of a paper calendar.
+
+Automatically process the captured image to extract:
+
+Collection dates.
+
+Bin colors.
+
+Automatically populate SmartBin’s calendar with the extracted data.
+
+Link extracted schedule data with the app’s SMS and email notification system.
+
+B) Scan Paper Calendar – Upload Image Integration:
+
+The "Scan your paper calendar" → "Upload image" button must:
+
+Open the device gallery or file picker directly on click.
+
+Allow uploading images in all common formats: PDF, JPEG, PNG, GIF, TIFF, and Microsoft Word.
+
+Automatically process the uploaded image to extract:
+
+Collection dates.
+
+Bin colors.
+
+Automatically populate SmartBin’s calendar and link with SMS/email reminders (same as the camera upload).
+
+C) Replace "Continue with Google" with "Use Profile Address":
+
+Rename the button “Continue with Google” to “Use Profile Address”.
+
+On click:
+
+Automatically fetch the saved address from the user profile.
+
+Use that address to pull accurate bin collection data (dates and colors) from official sources such as:
+
+Council websites.
+
+City or government APIs.
+
+Automatically populate SmartBin’s calendar and link with SMS/email notifications.
+
+General Requirements:
+
+All new features must integrate seamlessly with the existing SmartBin backend and UI.
+
+Ensure error handling for:
+
+Invalid or unrecognized addresses.
+
+Unsupported file types.
+
+API errors when fetching bin schedules.
+
+Maintain compatibility with iOS, Android, and web versions if applicable.
+
+Follow clean code principles and modular design for maintainability.
+
+Deliverable:
+Provide the code implementation (front-end and back-end) for the above changes, including:
+
+UI changes (React/React Native/Flutter, depending on the app stack).
+
+API integrations for address lookup and bin schedule data scraping.
+
+Image processing (OCR) logic for extracting data from paper calendar images.
+
+Data mapping and integration with the SMS/email notification system.
+
+Ensure the code is production-ready and tested.

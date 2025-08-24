@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBin - Household Waste Collection Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        smartbin: {
+                            blue: '#1F6FB2',
+                            green: '#2E7D32',
+                            brown: '#6B4E2E',
+                            grey: '#6E6E6E',
+                            black: '#2B2B2B'
+                        },
+                        binColors: {
+                            blue: '#1F6FB2',
+                            brown: '#6B4E2E', 
+                            green: '#2E7D32',
+                            black: '#2B2B2B',
+                            grey: '#6E6E6E',
+                            yellow: '#FFC400',
+                            pink: '#E91E63',
+                            orange: '#F57C00',
+                            purple: '#6A1B9A'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gray-50 font-sans">
+
+    <!-- @COMPONENT: App Container -->
+    <div id="app" class="min-h-screen">
+        <!-- @COMPONENT: AuthPage -->
+        <div id="auth-page" class="min-h-screen flex items-center justify-center px-4 py-8">
+            <div class="w-full max-w-md">
+                <!-- SmartBin Logo -->
+                <div class="text-center mb-8">
+                    <div class="flex items-center justify-center mb-4">
+                        <!-- SmartBin logo placeholder - waste bin icon -->
+                        <div class="w-12 h-12 bg-gradient-to-br from-smartbin-blue to-smartbin-green rounded-xl flex items-center justify-center">
+                            <i class="fas fa-trash-alt text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">SmartBin</h1>
+                    <p class="text-gray-600 text-sm">Manage your household waste collection schedules</p>
+                </div>
+
+                <!-- Language Selection -->
+                <div class="flex justify-center mb-6">
+                    <div class="flex space-x-2">
+                        <button class="w-8 h-6 rounded border-2 border-blue-500 bg-blue-50 flex items-center justify-center text-xs font-semibold">🇬🇧</button>
+                        <button class="w-8 h-6 rounded border border-gray-300 flex items-center justify-center text-xs">🇫🇷</button>
+                        <button class="w-8 h-6 rounded border border-gray-300 flex items-center justify-center text-xs">🇪🇸</button>
+                        <button class="w-8 h-6 rounded border border-gray-300 flex items-center justify-center text-xs">🇨🇳</button>
+                    </div>
+                </div>
+
+                <!-- Sign In Form -->
+                <div id="signin-form" class="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+                    <div class="text-center mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Sign in to SmartBin</h2>
+                        <p class="text-gray-600 text-sm">Choose your preferred sign-in method</p>
+                    </div>
+
+                    <!-- Email/Password Form -->
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <input type="email" placeholder="Email address" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-smartbin-blue focus:border-transparent outline-none transition-all" data-bind="auth.email">
+                        </div>
+                        <div>
+                            <input type="password" placeholder="Password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-smartbin-blue focus:border-transparent outline-none transition-all" data-bind="auth.password">
+                        </div>
+                        <div class="text-right">
+                            <button class="text-sm text-smartbin-blue hover:underline" data-event="click:showForgotPassword">Forgot Password?</button>
+                        </div>
+                        <button class="w-full bg-smartbin-blue text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors" data-event="click:handleSignIn">
+                            Sign In
+                        </button>
+                    </div>
+
+                    <div class="relative mb-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">or continue with</span>
+                        </div>
+                    </div>
+
+                    <!-- OAuth Providers -->
+                    <div class="space-y-3">
+                        <button class="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-google text-red-500 mr-3"></i>
+                            <span class="font-medium">Continue with Google</span>
+                        </button>
+                        <button class="w-full flex items-center justify-center px-4 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="fab fa-github mr-3"></i>
+                            <span class="font-medium">Continue with GitHub</span>
+                        </button>
+                        <button class="w-full flex items-center justify-center px-4 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors">
+                            <i class="fas fa-code mr-3"></i>
+                            <span class="font-medium">Continue with Replit</span>
+                        </button>
+                        <button class="w-full flex items-center justify-center px-4 py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="fab fa-x-twitter mr-3"></i>
+                            <span class="font-medium">Continue with X (Twitter)</span>
+                        </button>
+                        <button class="w-full flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fab fa-facebook-f mr-3"></i>
+                            <span class="font-medium">Continue with Facebook</span>
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-6 pt-4 border-t border-gray-200">
+                        <p class="text-sm text-gray-600">
+                            Don't have an account? 
+                            <button class="text-smartbin-blue hover:underline font-medium" data-event="click:showSignUp">Sign up</button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: ProfileSelection -->
+        <div id="profile-selection" class="min-h-screen bg-gray-50 hidden">
+            <div class="max-w-4xl mx-auto px-4 py-12">
+                <!-- Header with Language Toggle -->
+                <div class="flex justify-between items-center mb-12">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-smartbin-blue to-smartbin-green rounded-lg flex items-center justify-center">
+                            <i class="fas fa-trash-alt text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">SmartBin</h1>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex space-x-2">
+                            <button class="w-8 h-6 rounded border-2 border-blue-500 bg-blue-50 text-xs">🇬🇧</button>
+                        </div>
+                        <button class="text-gray-600 hover:text-gray-900 flex items-center space-x-1" data-event="click:signOut">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Selection -->
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Select Profile</h2>
+                    <p class="text-gray-600">Choose a household profile to manage</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                    <!-- Existing Profile -->
+                    <div class="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" data-event="click:selectProfile">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-home text-smartbin-blue text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">3 Margaret Ashton Close</h3>
+                            <p class="text-gray-600 text-sm mb-4">Main home</p>
+                            <div class="flex justify-center space-x-2">
+                                <div class="w-4 h-4 rounded-full bg-binColors-blue"></div>
+                                <div class="w-4 h-4 rounded-full bg-binColors-green"></div>
+                                <div class="w-4 h-4 rounded-full bg-binColors-brown"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create New Profile -->
+                    <div class="bg-white rounded-2xl p-8 border-2 border-dashed border-gray-300 hover:border-smartbin-blue transition-colors cursor-pointer" data-event="click:createProfile">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-plus text-gray-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Create New Profile</h3>
+                            <p class="text-gray-600 text-sm">Create a new household profile</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: MainDashboard -->
+        <div id="main-dashboard" class="min-h-screen bg-gray-50 hidden">
+            <!-- Header -->
+            <header class="bg-white border-b border-gray-200 px-4 py-4">
+                <div class="max-w-7xl mx-auto flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button class="text-gray-600 hover:text-gray-900 flex items-center space-x-2" data-event="click:backToProfiles">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back to Profiles</span>
+                        </button>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-smartbin-blue to-smartbin-green rounded-lg flex items-center justify-center">
+                                <i class="fas fa-trash-alt text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-lg font-bold text-gray-900">SmartBin</h1>
+                                <p class="text-sm text-gray-600">3 Margaret Ashton Close • Main home</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex space-x-2">
+                            <button class="w-8 h-6 rounded border-2 border-blue-500 bg-blue-50 text-xs">🇬🇧</button>
+                        </div>
+                        <button class="text-gray-600 hover:text-gray-900" data-event="click:logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <!-- Add Bin & Collection Schedule Section -->
+                <div class="bg-gradient-to-r from-smartbin-blue to-smartbin-green rounded-2xl p-6 text-white mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <i class="fas fa-calendar-plus text-2xl"></i>
+                                <h2 class="text-2xl font-bold">Add Bin & Collection Schedule</h2>
+                            </div>
+                            <p class="text-blue-100">Add bins, scan schedules, and configure notifications</p>
+                        </div>
+                        <div class="hidden md:block">
+                            <i class="fas fa-trash-alt text-6xl opacity-20"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <button class="bg-smartbin-blue text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2" data-event="click:addBin">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Bin</span>
+                    </button>
+                    <button class="bg-white border-2 border-smartbin-green text-smartbin-green px-6 py-3 rounded-xl font-medium hover:bg-green-50 transition-colors flex items-center justify-center space-x-2" data-event="click:scanCalendar">
+                        <i class="fas fa-camera"></i>
+                        <span>Scan Paper Calendar</span>
+                    </button>
+                    <button class="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2" data-event="click:googleConnect">
+                        <i class="fab fa-google"></i>
+                        <span>Connect Google</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Contact Information -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-xl p-6 border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
+                            
+                            <!-- Phone Numbers -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Phone Numbers</label>
+                                <div class="space-y-3">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="flex items-center">
+                                            <div class="flex items-center bg-gray-100 border border-gray-300 rounded-l-lg px-3 py-2 border-r-0">
+                                                <span class="text-sm mr-1">🇬🇧</span>
+                                                <span class="text-sm text-gray-700">+44</span>
+                                                <i class="fas fa-chevron-down text-xs text-gray-400 ml-1"></i>
+                                            </div>
+                                            <input type="tel" placeholder="7XX XXXXXXX" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-lg focus:ring-2 focus:ring-smartbin-blue focus:border-transparent outline-none" data-bind="contact.phone1">
+                                        </div>
+                                        <button class="w-8 h-8 bg-smartbin-blue text-white rounded-lg flex items-center justify-center hover:bg-blue-700 transition-colors" data-event="click:addPhone">
+                                            <i class="fas fa-plus text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Email Addresses -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Email Addresses</label>
+                                <div class="space-y-3">
+                                    <div class="flex items-center space-x-2">
+                                        <input type="email" placeholder="example@email.com" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-smartbin-blue focus:border-transparent outline-none" data-bind="contact.email1">
+                                        <button class="w-8 h-8 bg-smartbin-blue text-white rounded-lg flex items-center justify-center hover:bg-blue-700 transition-colors" data-event="click:addEmail">
+                                            <i class="fas fa-plus text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Your Bins -->
+                    <div class="bg-white rounded-xl p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Your Bins</h3>
+                            <button class="text-smartbin-blue hover:text-blue-700 text-sm font-medium" data-event="click:viewAllBins">View All</button>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-trash-alt text-gray-400 text-xl"></i>
+                            </div>
+                            <h4 class="text-lg font-medium text-gray-900 mb-2">No bins yet</h4>
+                            <p class="text-gray-600 text-sm mb-4">Add your first bin or scan your paper calendar to get started!</p>
+                            <button class="bg-smartbin-blue text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors" data-event="click:addFirstBin">
+                                Add Your First Bin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collection Calendar -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200 mt-8 relative overflow-hidden">
+                    <!-- Background SmartBin logo overlay -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
+                        <i class="fas fa-trash-alt text-gray-400" style="font-size: 200px;"></i>
+                    </div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-900 mb-1">Collection Calendar</h3>
+                                <p class="text-gray-600">Manage your bin collection schedule</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="flex bg-gray-100 rounded-lg">
+                                    <button class="px-4 py-2 bg-smartbin-blue text-white rounded-lg font-medium">Month</button>
+                                    <button class="px-4 py-2 text-gray-700 font-medium">Week</button>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-2 text-gray-600 hover:text-gray-900"><i class="fas fa-chevron-left"></i></button>
+                                    <span class="text-lg font-semibold text-gray-900 min-w-[120px] text-center">August 2025</span>
+                                    <button class="p-2 text-gray-600 hover:text-gray-900"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div class="border border-gray-200 rounded-lg overflow-hidden">
+                            <!-- Calendar Header -->
+                            <div class="grid grid-cols-7 bg-gray-50 border-b border-gray-200">
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Mon</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Tue</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Wed</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Thu</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Fri</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700 border-r border-gray-200">Sat</div>
+                                <div class="p-3 text-center text-sm font-medium text-gray-700">Sun</div>
+                            </div>
+
+                            <!-- Calendar Body -->
+                            <div class="grid grid-cols-7">
+                                <!-- Week 1 -->
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center text-gray-400">28</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center text-gray-400">29</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center text-gray-400">30</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center text-gray-400">31</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">1</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">2</div>
+                                <div class="p-3 h-20 border-b border-gray-200 text-center">3</div>
+                                
+                                <!-- Week 2 -->
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">4</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">5</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">6</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">7</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">8</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">9</div>
+                                <div class="p-3 h-20 border-b border-gray-200 text-center">10</div>
+                                
+                                <!-- Week 3 -->
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">11</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">12</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">13</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">14</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">15</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">16</div>
+                                <div class="p-3 h-20 border-b border-gray-200 text-center">17</div>
+                                
+                                <!-- Week 4 -->
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">18</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">19</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">20</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">21</div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center relative">
+                                    22
+                                    <div class="absolute bottom-1 left-1 right-1">
+                                        <div class="h-1 bg-smartbin-blue rounded"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3 h-20 border-r border-b border-gray-200 text-center">23</div>
+                                <div class="p-3 h-20 border-b border-gray-200 text-center">24</div>
+                                
+                                <!-- Week 5 -->
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">25</div>
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">26</div>
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">27</div>
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">28</div>
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">29</div>
+                                <div class="p-3 h-20 border-r border-gray-200 text-center">30</div>
+                                <div class="p-3 h-20 text-center">31</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: AddBinModal -->
+        <div id="add-bin-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-smartbin-blue to-smartbin-green rounded-lg flex items-center justify-center">
+                            <i class="fas fa-trash-alt text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900">Add New Bin</h3>
+                            <p class="text-sm text-gray-600">Configure your bin and collection schedule</p>
+                        </div>
+                    </div>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeModal">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="overflow-y-auto max-h-[calc(90vh-120px)]">
+                    <div class="p-6 space-y-8">
+                        <!-- Bin Information -->
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <i class="fas fa-info-circle text-smartbin-blue"></i>
+                                <h4 class="text-lg font-semibold text-gray-900">Bin Information</h4>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Bin Name</label>
+                                    <input type="text" placeholder="e.g., Kitchen recycling, garden waste..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-smartbin-blue focus:border-transparent outline-none" data-bind="bin.name">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Bin Type</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                            <input type="radio" name="binType" value="residential" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm font-medium">Residential Waste</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                            <input type="radio" name="binType" value="commercial" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm font-medium">Commercial Waste</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                            <input type="radio" name="binType" value="clinical" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm font-medium">Clinical Waste</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                            <input type="radio" name="binType" value="industrial" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm font-medium">Industrial Waste</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bin Colors -->
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-palette text-smartbin-blue"></i>
+                                    <h4 class="text-lg font-semibold text-gray-900">Bin Colours (UK Standard)</h4>
+                                </div>
+                                <button class="text-sm text-smartbin-blue hover:underline">Select UK Preset</button>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="blue">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #1F6FB2;"></i>
+                                            <div class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 border-2 border-white opacity-0 scale-0 transition-all duration-200"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Blue</div>
+                                            <div class="text-xs text-gray-600">Recycling</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="brown">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #6B4E2E;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Brown</div>
+                                            <div class="text-xs text-gray-600">Garden waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="green">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #2E7D32;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Green</div>
+                                            <div class="text-xs text-gray-600">Food waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="black">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #2B2B2B;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Black</div>
+                                            <div class="text-xs text-gray-600">General waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="grey">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #6E6E6E;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Grey</div>
+                                            <div class="text-xs text-gray-600">Mixed waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="yellow">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #FFC400;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Yellow</div>
+                                            <div class="text-xs text-gray-600">Clinical waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="pink">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #E91E63;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Pink</div>
+                                            <div class="text-xs text-gray-600">Special waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="orange">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #F57C00;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Orange</div>
+                                            <div class="text-xs text-gray-600">Hazardous waste</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-smartbin-blue hover:bg-blue-50 transition-all">
+                                    <input type="checkbox" class="sr-only" data-color="purple">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="relative">
+                                            <i class="fas fa-trash-alt text-2xl" style="color: #6A1B9A;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Purple</div>
+                                            <div class="text-xs text-gray-600">Textiles</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Collection Schedule -->
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <i class="fas fa-calendar text-smartbin-blue"></i>
+                                <h4 class="text-lg font-semibold text-gray-900">Collection Schedule</h4>
+                            </div>
+                            
+                            <button class="w-full flex items-center justify-center space-x-3 p-4 border-2 border-dashed border-gray-300 rounded-xl hover:border-smartbin-blue hover:bg-blue-50 transition-colors" data-event="click:openCalendar">
+                                <i class="fas fa-calendar-plus text-smartbin-blue text-xl"></i>
+                                <span class="font-medium text-gray-700">Select Collection Dates</span>
+                            </button>
+                        </div>
+
+                        <!-- Notification Settings -->
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <i class="fas fa-bell text-smartbin-blue"></i>
+                                <h4 class="text-lg font-semibold text-gray-900">Notification Settings</h4>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Notification Method</label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notificationMethod" value="email" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm">Email only</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notificationMethod" value="sms" class="text-smartbin-blue focus:ring-smartbin-blue">
+                                            <span class="ml-3 text-sm">SMS only</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notificationMethod" value="both" class="text-smartbin-blue focus:ring-smartbin-blue" checked>
+                                            <span class="ml-3 text-sm">Both Email & SMS</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-end space-x-4 p-6 border-t border-gray-200 bg-gray-50">
+                    <button class="px-6 py-2 text-gray-700 font-medium hover:text-gray-900" data-event="click:closeModal">
+                        Cancel
+                    </button>
+                    <button class="px-6 py-2 bg-smartbin-blue text-white rounded-lg font-medium hover:bg-blue-700 transition-colors" data-event="click:saveBin">
+                        Save Bin
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: MiniCalendarModal -->
+        <div id="mini-calendar-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <!-- Calendar Header -->
+                <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                    <button class="p-2 text-gray-600 hover:text-gray-900"><i class="fas fa-chevron-left"></i></button>
+                    <h3 class="text-lg font-semibold text-gray-900">April 2021</h3>
+                    <button class="p-2 text-gray-600 hover:text-gray-900"><i class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <!-- Recurrence Options -->
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex items-center justify-center space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" name="recurrence" value="none" class="text-smartbin-blue focus:ring-smartbin-blue" checked>
+                            <span class="ml-2 text-sm">One-time</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="recurrence" value="weekly" class="text-smartbin-blue focus:ring-smartbin-blue">
+                            <span class="ml-2 text-sm">Weekly</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="recurrence" value="fortnightly" class="text-smartbin-blue focus:ring-smartbin-blue">
+                            <span class="ml-2 text-sm">Fortnightly</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="recurrence" value="monthly" class="text-smartbin-blue focus:ring-smartbin-blue">
+                            <span class="ml-2 text-sm">Monthly</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Mini Calendar -->
+                <div class="p-4">
+                    <div class="grid grid-cols-7 gap-1 mb-4">
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Su</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Mo</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Tu</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">We</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Th</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Fr</div>
+                        <div class="text-center text-xs font-medium text-gray-700 py-2">Sa</div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1">
+                        <!-- Previous month dates -->
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">26</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">27</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">28</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">29</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">30</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">31</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">1</button>
+                        
+                        <!-- Current month dates -->
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50 bg-smartbin-blue text-white">2</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">3</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">4</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">5</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">6</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">7</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">8</button>
+                        
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">9</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">10</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">11</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">12</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">13</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">14</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">15</button>
+                        
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">16</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">17</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">18</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">19</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">20</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">21</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">22</button>
+                        
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">23</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">24</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">25</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">26</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">27</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">28</button>
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">29</button>
+                        
+                        <button class="w-8 h-8 text-xs font-medium rounded hover:bg-blue-50">30</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">1</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">2</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">3</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">4</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">5</button>
+                        <button class="w-8 h-8 text-xs text-gray-400 rounded hover:bg-gray-100">6</button>
+                    </div>
+                </div>
+
+                <!-- Calendar Footer -->
+                <div class="flex items-center justify-between p-4 border-t border-gray-200 bg-gray-50">
+                    <button class="text-gray-600 text-sm hover:text-gray-900" data-event="click:closeMiniCalendar">Cancel</button>
+                    <button class="px-4 py-2 bg-smartbin-blue text-white rounded-lg font-medium hover:bg-blue-700 transition-colors" data-event="click:saveDates">
+                        Save Dates
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: ScanCalendarModal -->
+        <div id="scan-calendar-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-camera text-smartbin-blue text-xl"></i>
+                        <h3 class="text-xl font-semibold text-gray-900">Scan Your Paper Calendar</h3>
+                    </div>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeScanModal">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="p-6">
+                    <p class="text-gray-600 text-sm mb-6">
+                        Take a photo or upload an image of your paper collection calendar. We'll detect the colored dates and help you set up your schedule.
+                    </p>
+
+                    <div class="space-y-4">
+                        <button class="w-full flex items-center justify-center space-x-3 py-4 bg-smartbin-blue text-white rounded-xl font-medium hover:bg-blue-700 transition-colors" data-event="click:useCamera">
+                            <i class="fas fa-camera"></i>
+                            <span>Use Camera</span>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-center space-x-3 py-4 border-2 border-gray-300 text-gray-700 rounded-xl font-medium hover:border-smartbin-blue hover:bg-blue-50 transition-colors" data-event="click:uploadImage">
+                            <i class="fas fa-upload"></i>
+                            <span>Upload Image</span>
+                        </button>
+                    </div>
+
+                    <!-- AI Processing Info -->
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-magic text-smartbin-blue mt-1"></i>
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-900 mb-1">AI-Powered Detection</h4>
+                                <p class="text-xs text-gray-600">Our AI will analyze your calendar to detect colored dates and suggest bin schedules automatically.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: App Container -->
+
+    <script>
+        (() => {
+            // TODO: Implement React-style state management and routing
+            // TODO: Integrate with backend APIs for authentication, profiles, bins
+            // TODO: Implement internationalization with i18next
+            // TODO: Add camera capture and OCR functionality
+            // TODO: Implement notification scheduling system
+            
+            // Simple demo navigation between UI states
+            const showPage = (pageId) => {
+                document.querySelectorAll('[id$="-page"], [id$="-selection"], [id$="-dashboard"]').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                document.getElementById(pageId).classList.remove('hidden');
+            };
+
+            const showModal = (modalId) => {
+                document.getElementById(modalId).classList.remove('hidden');
+            };
+
+            const hideModal = (modalId) => {
+                document.getElementById(modalId).classList.add('hidden');
+            };
+
+            // Event listeners for demo navigation
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+
+                const event = target.dataset.event;
+                
+                // TODO: Replace with proper React event handlers
+                switch(event) {
+                    case 'click:selectProfile':
+                        showPage('main-dashboard');
+                        break;
+                    case 'click:backToProfiles':
+                        showPage('profile-selection');
+                        break;
+                    case 'click:addBin':
+                    case 'click:addFirstBin':
+                        showModal('add-bin-modal');
+                        break;
+                    case 'click:scanCalendar':
+                        showModal('scan-calendar-modal');
+                        break;
+                    case 'click:openCalendar':
+                        showModal('mini-calendar-modal');
+                        break;
+                    case 'click:closeModal':
+                        hideModal('add-bin-modal');
+                        break;
+                    case 'click:closeMiniCalendar':
+                        hideModal('mini-calendar-modal');
+                        break;
+                    case 'click:closeScanModal':
+                        hideModal('scan-calendar-modal');
+                        break;
+                }
+            });
+
+            // Color selection interactions
+            document.addEventListener('change', (e) => {
+                if (e.target.dataset.color) {
+                    const label = e.target.closest('label');
+                    const checkIcon = label.querySelector('.absolute div');
+                    if (e.target.checked) {
+                        label.classList.add('border-smartbin-blue', 'bg-blue-50');
+                        if (checkIcon) {
+                            checkIcon.classList.remove('opacity-0', 'scale-0');
+                        }
+                    } else {
+                        label.classList.remove('border-smartbin-blue', 'bg-blue-50');
+                        if (checkIcon) {
+                            checkIcon.classList.add('opacity-0', 'scale-0');
+                        }
+                    }
+                }
+            });
+
+            // Initialize with profile selection for demo
+            showPage('profile-selection');
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,869 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBin - Household Waste Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'uk-blue': '#1F6FB2',
+                        'uk-brown': '#6B4E2E',
+                        'uk-green': '#2E7D32',
+                        'uk-black': '#2B2B2B',
+                        'uk-grey': '#6E6E6E',
+                        'uk-yellow': '#FFC400',
+                        'uk-pink': '#E91E63',
+                        'uk-orange': '#F57C00',
+                        'uk-purple': '#6A1B9A'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation State Manager -->
+    <div id="app">
+        <!-- Authentication Page -->
+        <div id="auth-page" class="page active min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+                <!-- Logo -->
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-uk-blue to-uk-green rounded-xl flex items-center justify-center">
+                        <i class="fas fa-recycle text-white text-2xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">SmartBin</h1>
+                    <p class="text-gray-600">Manage your household waste collection schedules</p>
+                </div>
+
+                <!-- Language Selection -->
+                <div class="flex justify-center space-x-2 mb-6">
+                    <button class="flag-btn active" data-lang="en">🇬🇧</button>
+                    <button class="flag-btn" data-lang="fr">🇫🇷</button>
+                    <button class="flag-btn" data-lang="es">🇪🇸</button>
+                    <button class="flag-btn" data-lang="zh">🇨🇳</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-center mb-6">Sign in to SmartBin</h2>
+                    <p class="text-sm text-gray-600 text-center mb-6">Choose your preferred sign-in method</p>
+
+                    <!-- OAuth Providers -->
+                    <div class="space-y-3">
+                        <button class="oauth-btn w-full py-3 px-4 border border-gray-300 rounded-lg flex items-center justify-center space-x-2 hover:bg-gray-50 transition-colors">
+                            <i class="fab fa-google text-red-500"></i>
+                            <span>Continue with Google</span>
+                        </button>
+                        <button class="oauth-btn w-full py-3 px-4 bg-gray-900 text-white rounded-lg flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors">
+                            <i class="fab fa-github"></i>
+                            <span>Continue with GitHub</span>
+                        </button>
+                        <button class="oauth-btn w-full py-3 px-4 bg-orange-500 text-white rounded-lg flex items-center justify-center space-x-2 hover:bg-orange-600 transition-colors">
+                            <i class="fas fa-code"></i>
+                            <span>Continue with Replit</span>
+                        </button>
+                        <button class="oauth-btn w-full py-3 px-4 bg-black text-white rounded-lg flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors">
+                            <i class="fab fa-x-twitter"></i>
+                            <span>Continue with X (Twitter)</span>
+                        </button>
+                        <button class="oauth-btn w-full py-3 px-4 bg-blue-600 text-white rounded-lg flex items-center justify-center space-x-2 hover:bg-blue-700 transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                            <span>Continue with Facebook</span>
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">or</span>
+                        </div>
+                    </div>
+
+                    <!-- Email/Password Form -->
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="your@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="••••••••">
+                        </div>
+                        <button type="button" class="text-uk-blue text-sm hover:underline">Forgot Password?</button>
+                        <button type="submit" class="w-full py-3 bg-gradient-to-r from-uk-blue to-uk-green text-white rounded-lg font-medium hover:shadow-lg transition-all" onclick="showProfiles()">Sign In</button>
+                    </form>
+
+                    <p class="text-xs text-gray-500 text-center mt-4">By signing in, you agree to our Terms of Service and Privacy Policy.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Selection Page -->
+        <div id="profiles-page" class="page hidden min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-4xl">
+                <!-- Header -->
+                <div class="text-center mb-12">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-uk-blue to-uk-green rounded-xl flex items-center justify-center">
+                        <i class="fas fa-recycle text-white text-2xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">SmartBin</h1>
+                    <h2 class="text-xl text-gray-600">Select Profile</h2>
+                </div>
+
+                <!-- Profiles Grid -->
+                <div class="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+                    <!-- Existing Profile -->
+                    <div class="profile-card bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="showMainApp()">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-home text-uk-blue text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">3 Margaret Ashton Close</h3>
+                            <p class="text-gray-600 mb-4">Main home</p>
+                            <div class="flex justify-center space-x-2">
+                                <div class="w-4 h-4 bg-uk-blue rounded-full"></div>
+                                <div class="w-4 h-4 bg-uk-green rounded-full"></div>
+                                <div class="w-4 h-4 bg-uk-brown rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create New Profile -->
+                    <div class="profile-card bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow cursor-pointer border-2 border-dashed border-gray-300" onclick="showCreateProfile()">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus text-gray-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Create New Profile</h3>
+                            <p class="text-gray-600">Create a new household profile</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sign Out Button -->
+                <div class="text-center mt-8">
+                    <button class="text-gray-500 hover:text-gray-700 flex items-center mx-auto space-x-2" onclick="showAuth()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="main-app" class="page hidden min-h-screen">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between h-16">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="showProfiles()" class="text-gray-500 hover:text-gray-700 flex items-center space-x-1">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Back to Profiles</span>
+                            </button>
+                            <div class="w-8 h-8 bg-gradient-to-r from-uk-blue to-uk-green rounded-lg flex items-center justify-center">
+                                <i class="fas fa-recycle text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-lg font-semibold text-gray-900">SmartBin</h1>
+                                <p class="text-sm text-gray-500">3 Margaret Ashton Close • Main home</p>
+                            </div>
+                        </div>
+                        <button class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="ml-1">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Add Bin & Collection Schedule -->
+                <div class="bg-gradient-to-r from-uk-blue to-uk-green rounded-2xl p-6 mb-8 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-semibold mb-2">
+                                <i class="fas fa-plus-circle mr-2"></i>
+                                Add Bin & Collection Schedule
+                            </h2>
+                            <p class="opacity-90">Add bins, scan schedules, and configure notifications</p>
+                        </div>
+                        <button onclick="showAddBin()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-6 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Add Bin
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <button onclick="showAddPhone()" class="bg-white rounded-lg p-4 shadow-sm border hover:shadow-md transition-shadow text-left">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-uk-blue rounded-lg flex items-center justify-center">
+                                <i class="fas fa-plus text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-900">Add Phone Number</h3>
+                                <p class="text-sm text-gray-500">+44 7XX XXX XXXX</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button onclick="showScanCalendar()" class="bg-white rounded-lg p-4 shadow-sm border hover:shadow-md transition-shadow text-left">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-uk-green rounded-lg flex items-center justify-center">
+                                <i class="fas fa-camera text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-900">Scan Your Paper Calendar</h3>
+                                <p class="text-sm text-gray-500">Auto-detect collection dates</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button class="bg-white rounded-lg p-4 shadow-sm border hover:shadow-md transition-shadow text-left">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <i class="fab fa-google text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-900">Continue with Google</h3>
+                                <p class="text-sm text-gray-500">Sync with Google Calendar</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Your Bins -->
+                <div class="bg-white rounded-2xl shadow-sm mb-8">
+                    <div class="p-6 border-b">
+                        <h3 class="text-lg font-semibold text-gray-900">Your Bins</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-uk-blue to-uk-green rounded-xl flex items-center justify-center opacity-50">
+                                <i class="fas fa-recycle text-white text-2xl"></i>
+                            </div>
+                            <p class="text-gray-500 mb-2">No bins yet</p>
+                            <p class="text-sm text-gray-400">Add your first bin or scan your paper calendar to get started!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collection Calendar -->
+                <div class="bg-white rounded-2xl shadow-sm relative overflow-hidden">
+                    <!-- Calendar Background Logo -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="w-64 h-64 bg-gradient-to-r from-uk-blue to-uk-green rounded-full opacity-5 flex items-center justify-center">
+                            <i class="fas fa-recycle text-6xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border-b relative z-10">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">Collection Calendar</h3>
+                                <p class="text-sm text-gray-500">Manage your bin collection schedule</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button id="month-btn" class="calendar-toggle active px-4 py-2 text-sm font-medium rounded-lg">Month</button>
+                                <button id="week-btn" class="calendar-toggle px-4 py-2 text-sm font-medium rounded-lg">Week</button>
+                                <div class="flex items-center space-x-1 ml-4">
+                                    <button id="prev-btn" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                                        <i class="fas fa-chevron-left text-gray-600"></i>
+                                    </button>
+                                    <span id="current-month" class="text-sm font-medium text-gray-700 px-3">August 2025</span>
+                                    <button id="next-btn" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                                        <i class="fas fa-chevron-right text-gray-600"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Calendar Grid -->
+                    <div class="p-6 relative z-10">
+                        <div class="grid grid-cols-7 gap-1 mb-4">
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Mon</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Tue</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Wed</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Thu</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Fri</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Sat</div>
+                            <div class="text-center py-2 text-xs font-medium text-gray-500">Sun</div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1">
+                            <!-- Previous month dates -->
+                            <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">28</div>
+                            <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">29</div>
+                            <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">30</div>
+                            <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">31</div>
+                            
+                            <!-- Current month dates -->
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">1</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">2</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">3</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">4</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">5</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">6</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">7</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">8</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">9</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">10</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">11</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">12</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">13</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">14</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">15</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">16</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">17</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">18</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">19</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">20</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">21</div>
+                            <div class="aspect-square flex items-center justify-center text-sm bg-uk-blue text-white rounded cursor-pointer relative">
+                                22
+                                <div class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-uk-green rounded-full"></div>
+                            </div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">23</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">24</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">25</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">26</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">27</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">28</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">29</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">30</div>
+                            <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">31</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Bin Modal -->
+        <div id="add-bin-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900">Add New Bin</h2>
+                            <p class="text-sm text-gray-500">Configure your bin and collection schedule</p>
+                        </div>
+                        <button onclick="closeModal('add-bin-modal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-times text-gray-500"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-y-auto max-h-[calc(90vh-140px)]">
+                    <div class="p-6">
+                        <!-- Bin Information -->
+                        <div class="mb-8">
+                            <h3 class="flex items-center text-lg font-medium text-gray-900 mb-4">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Bin Information
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Bin Name</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="e.g. Kitchen recycling">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Bin Type</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent">
+                                        <option>Residential</option>
+                                        <option>Commercial</option>
+                                        <option>Clinical</option>
+                                        <option>Industrial</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bin Colors -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Bin Color (UK Standard)</h3>
+                            <p class="text-sm text-gray-500 mb-4">Select one or more colors that match your bins</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-blue rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-white text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-blue rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Blue (Recycling)</span>
+                                    </div>
+                                </label>
+
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-brown rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-white text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-brown rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Brown (Garden)</span>
+                                    </div>
+                                </label>
+
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-green rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-white text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-green rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Green (General)</span>
+                                    </div>
+                                </label>
+
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-black rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-white text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-black rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Black/Grey</span>
+                                    </div>
+                                </label>
+
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-yellow rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-uk-black text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-yellow rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Yellow</span>
+                                    </div>
+                                </label>
+
+                                <label class="bin-color-option cursor-pointer">
+                                    <input type="checkbox" class="hidden">
+                                    <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <div class="w-8 h-10 bg-uk-pink rounded-sm border border-gray-300 flex items-center justify-center relative">
+                                            <i class="fas fa-trash text-white text-xs"></i>
+                                            <div class="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-uk-pink rounded-t-sm border border-gray-300"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">Pink</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Collection Schedule -->
+                        <div class="mb-8">
+                            <h3 class="flex items-center text-lg font-medium text-gray-900 mb-4">
+                                <i class="fas fa-calendar-alt mr-2"></i>
+                                Collection Schedule
+                            </h3>
+                            <button onclick="showDatePicker()" class="w-full flex items-center justify-center space-x-2 p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-uk-blue hover:bg-blue-50 transition-colors">
+                                <i class="fas fa-calendar-plus text-uk-blue"></i>
+                                <span class="text-uk-blue font-medium">Select Collection Dates</span>
+                            </button>
+                        </div>
+
+                        <!-- Notification Settings -->
+                        <div class="mb-8">
+                            <h3 class="flex items-center text-lg font-medium text-gray-900 mb-4">
+                                <i class="fas fa-bell mr-2"></i>
+                                Notification Settings
+                            </h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Notification Method</label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notification" class="mr-2">
+                                            <span>Email only</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notification" class="mr-2">
+                                            <span>SMS only</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="notification" class="mr-2" checked>
+                                            <span>Both Email & SMS</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Addresses</label>
+                                    <div class="space-y-2" id="email-list">
+                                        <div class="flex items-center space-x-2">
+                                            <input type="email" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="user@example.com">
+                                            <button class="w-10 h-10 bg-uk-blue text-white rounded-lg hover:bg-blue-700 flex items-center justify-center">
+                                                <i class="fas fa-plus text-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Numbers</label>
+                                    <div class="space-y-2" id="phone-list">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="flex">
+                                                <button class="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-lg text-sm flex items-center space-x-1">
+                                                    <span>🇬🇧</span>
+                                                    <span>+44</span>
+                                                    <i class="fas fa-chevron-down text-xs"></i>
+                                                </button>
+                                                <input type="tel" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="7XX XXX XXXX">
+                                            </div>
+                                            <button class="w-10 h-10 bg-uk-blue text-white rounded-lg hover:bg-blue-700 flex items-center justify-center">
+                                                <i class="fas fa-plus text-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 border-t bg-gray-50">
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="closeModal('add-bin-modal')" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                        <button class="px-6 py-2 bg-gradient-to-r from-uk-blue to-uk-green text-white rounded-lg hover:shadow-lg transition-all">Save Bin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date Picker Modal -->
+        <div id="date-picker-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900">Collection Schedule</h2>
+                        <button onclick="closeModal('date-picker-modal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-times text-gray-500"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Month Navigation -->
+                    <div class="flex items-center justify-between mb-4">
+                        <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-chevron-left text-gray-600"></i>
+                        </button>
+                        <h3 class="font-medium text-gray-900">April 2024</h3>
+                        <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-chevron-right text-gray-600"></i>
+                        </button>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div class="grid grid-cols-7 gap-1 mb-4">
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Su</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Mo</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Tu</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">We</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Th</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Fr</div>
+                        <div class="text-center py-1 text-xs font-medium text-gray-500">Sa</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1">
+                        <!-- Calendar dates -->
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">26</div>
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">27</div>
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">28</div>
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">29</div>
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">30</div>
+                        <div class="aspect-square flex items-center justify-center text-gray-400 text-sm">31</div>
+                        <div class="aspect-square flex items-center justify-center text-sm hover:bg-gray-100 rounded cursor-pointer">1</div>
+                        <div class="aspect-square flex items-center justify-center text-sm bg-uk-blue text-white rounded cursor-pointer">2</div>
+                        <!-- More dates... -->
+                    </div>
+
+                    <!-- Recurrence Options -->
+                    <div class="mt-6 space-y-3">
+                        <h4 class="text-sm font-medium text-gray-700">Recurrence (Optional)</h4>
+                        <div class="flex space-x-2">
+                            <button class="recurrence-btn px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Weekly</button>
+                            <button class="recurrence-btn active px-3 py-1 text-sm border border-uk-blue bg-blue-50 text-uk-blue rounded-lg">Fortnightly</button>
+                            <button class="recurrence-btn px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Monthly</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 border-t bg-gray-50">
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="closeModal('date-picker-modal')" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                        <button class="px-6 py-2 bg-gradient-to-r from-uk-blue to-uk-green text-white rounded-lg hover:shadow-lg transition-all">Save Schedule</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Calendar Modal -->
+        <div id="scan-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <i class="fas fa-camera mr-2"></i>
+                            Scan Your Paper Calendar
+                        </h2>
+                        <button onclick="closeModal('scan-modal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-times text-gray-500"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <button class="w-full flex items-center justify-center space-x-3 p-4 bg-uk-blue text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-camera text-xl"></i>
+                            <span class="font-medium">Use Camera</span>
+                        </button>
+                        
+                        <button class="w-full flex items-center justify-center space-x-3 p-4 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-uk-blue hover:text-uk-blue transition-colors">
+                            <i class="fas fa-upload text-xl"></i>
+                            <span class="font-medium">Upload Image</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-medium text-gray-900 mb-2">How it works:</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Take a photo of your paper collection calendar</li>
+                            <li>• We'll detect colored marks and dates</li>
+                            <li>• Review and confirm the detected schedule</li>
+                            <li>• Your bins will be automatically set up!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Phone Modal -->
+        <div id="add-phone-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900">Add Phone Number</h2>
+                        <button onclick="closeModal('add-phone-modal')" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-times text-gray-500"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <div class="flex">
+                                <button class="px-3 py-2 bg-gray-100 border border-r-0 border-gray-300 rounded-l-lg text-sm flex items-center space-x-1">
+                                    <span>🇬🇧</span>
+                                    <span>+44</span>
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                </button>
+                                <input type="tel" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-lg focus:ring-2 focus:ring-uk-blue focus:border-transparent" placeholder="7XX XXX XXXX">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 border-t bg-gray-50">
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="closeModal('add-phone-modal')" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                        <button class="px-6 py-2 bg-gradient-to-r from-uk-blue to-uk-green text-white rounded-lg hover:shadow-lg transition-all">Add Phone</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Page navigation
+            window.showAuth = function() {
+                showPage('auth-page');
+            };
+
+            window.showProfiles = function() {
+                showPage('profiles-page');
+            };
+
+            window.showMainApp = function() {
+                showPage('main-app');
+            };
+
+            window.showCreateProfile = function() {
+                // TODO: Implement create profile modal
+                alert('Create Profile modal would open here');
+            };
+
+            function showPage(pageId) {
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                    page.classList.add('hidden');
+                });
+                document.getElementById(pageId).classList.remove('hidden');
+                document.getElementById(pageId).classList.add('active');
+            }
+
+            // Modal management
+            window.showAddBin = function() {
+                showModal('add-bin-modal');
+            };
+
+            window.showDatePicker = function() {
+                showModal('date-picker-modal');
+            };
+
+            window.showScanCalendar = function() {
+                showModal('scan-modal');
+            };
+
+            window.showAddPhone = function() {
+                showModal('add-phone-modal');
+            };
+
+            window.closeModal = function(modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+            };
+
+            function showModal(modalId) {
+                document.getElementById(modalId).classList.remove('hidden');
+            }
+
+            // Close modals when clicking outside
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.classList.add('hidden');
+                }
+            });
+
+            // Language selection
+            document.querySelectorAll('.flag-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.flag-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    // TODO: Implement language switching
+                });
+            });
+
+            // Calendar toggle
+            document.querySelectorAll('.calendar-toggle').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.calendar-toggle').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    // TODO: Implement calendar view switching
+                });
+            });
+
+            // Bin color selection
+            document.querySelectorAll('.bin-color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    
+                    if (checkbox.checked) {
+                        this.classList.add('selected');
+                        this.querySelector('div').classList.add('ring-2', 'ring-uk-blue', 'bg-blue-50');
+                    } else {
+                        this.classList.remove('selected');
+                        this.querySelector('div').classList.remove('ring-2', 'ring-uk-blue', 'bg-blue-50');
+                    }
+                });
+            });
+
+            // Recurrence toggle
+            document.querySelectorAll('.recurrence-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.recurrence-btn').forEach(b => {
+                        b.classList.remove('active', 'border-uk-blue', 'bg-blue-50', 'text-uk-blue');
+                        b.classList.add('border-gray-300');
+                    });
+                    this.classList.add('active', 'border-uk-blue', 'bg-blue-50', 'text-uk-blue');
+                    this.classList.remove('border-gray-300');
+                });
+            });
+
+            // Add/remove email and phone inputs
+            function addInputRow(containerId, template) {
+                const container = document.getElementById(containerId);
+                const newRow = template.cloneNode(true);
+                container.appendChild(newRow);
+            }
+
+            // Initialize tooltips and hover effects
+            document.querySelectorAll('[title]').forEach(element => {
+                // TODO: Implement proper tooltip system
+            });
+        })();
+    </script>
+
+    <style>
+        .page {
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .page.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .flag-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .flag-btn:hover {
+            border-color: #1F6FB2;
+        }
+
+        .flag-btn.active {
+            border-color: #1F6FB2;
+            background-color: rgba(31, 111, 178, 0.1);
+        }
+
+        .calendar-toggle.active {
+            background-color: rgba(31, 111, 178, 0.1);
+            color: #1F6FB2;
+            border-color: #1F6FB2;
+        }
+
+        .bin-color-option:hover .fas {
+            transform: scale(1.1);
+        }
+
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</body>
+</html>

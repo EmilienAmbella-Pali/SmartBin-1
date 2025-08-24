@@ -1,0 +1,65 @@
+Prompt for App Agent:
+
+Objective: Fully implement the “Use Camera” feature in the SmartBin application. The button already exists in the modal (blue button on the left labeled “Take a photo now”), but currently, it only opens the camera. The goal is to enable the user to take a photo, analyze it using AI/OCR, and automatically update the app system with bin data (colors, titles, collection dates) exactly the same way the current Upload Image workflow works.
+
+Requirements:
+
+Camera Capture Functionality:
+
+When the user clicks the Use Camera button, open the device camera.
+
+Overlay a “Capture / Confirm” button so the user can take a snapshot of the calendar.
+
+The snapshot should be captured as a base64 string or Blob for processing.
+
+AI Analysis Integration:
+
+Use the existing AI/OCR pipeline (Tesseract.js or integrated AI model) to detect:
+
+Bin colors (e.g., blue, green, brown, black/grey, yellow, pink, orange, purple)
+
+Bin titles/names (e.g., Recycling, Food Waste)
+
+Collection dates
+
+The AI should analyze the image in real time and return structured bin data.
+
+Include confidence scores for each detected element and allow the user to review and correct errors before final submission.
+
+Data Integration:
+
+Automatically create or update bins, collection schedules, and calendar events using the same logic as Upload Image.
+
+Support multiple bins per image.
+
+Trigger notifications and reminders exactly as if the user had uploaded the image.
+
+UI/UX Enhancements:
+
+Show real-time camera preview.
+
+Overlay a Capture / Confirm button on the camera view.
+
+Provide visual feedback after capture: highlight detected bin colors, titles, and dates before final confirmation.
+
+Maintain consistency with existing modal design.
+
+Error Handling & Validation:
+
+Handle invalid or blurry photos gracefully, prompting the user to retake the image.
+
+Validate extracted dates and bin types before creating entries.
+
+Ensure proper cleanup of temporary captured images to avoid memory leaks.
+
+Outcome:
+
+After implementation, users should be able to:
+
+Click Use Camera → camera opens.
+
+Take a photo of a paper bin calendar.
+
+The app automatically detects bin colors, titles, and collection dates.
+
+Detected bins are added to the user profile and visualized in the calendar with notifications scheduled, just like the Upload Image workflow.

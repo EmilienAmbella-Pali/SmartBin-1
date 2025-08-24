@@ -1,0 +1,126 @@
+🔹 What you’re looking at
+
+The Manchester City Council website is using a system called AddressBase / LLPG (Local Land and Property Gazetteer), which is powered by the UK’s National Address Gazetteer.
+
+👉 In short:
+
+Every official address in the UK is registered in a database provided by Ordnance Survey (AddressBase) and made available to councils as an LLPG feed.
+
+The website you see is using an address lookup service with auto-suggestion.
+
+It takes a postcode or partial street name, queries the database, and returns a list of valid registered properties.
+
+This is why when you typed the postcode M9 4PZ, the dropdown auto-filled all the valid addresses in that postcode.
+
+🔹 Technical System Name
+
+UK Address Lookup / Auto-complete using AddressBase / LLPG API
+
+It’s essentially an autocomplete widget connected to an address API service.
+
+🔹 How It Works
+
+User Input
+
+User types in postcode or street name.
+
+Frontend Autocomplete
+
+A text input is connected to an AJAX/Fetch API call.
+
+As the user types, a request is sent to the backend service.
+
+Backend Lookup Service
+
+The backend queries either:
+
+Council LLPG API (if they expose one), or
+
+National Address Gazetteer / Ordnance Survey AddressBase API.
+
+Return List of Addresses
+
+The backend returns a JSON list of valid addresses.
+
+The frontend renders it in a dropdown (like your screenshot).
+
+User Selects Address
+
+Once chosen, the system can use that UPRN (Unique Property Reference Number) to fetch bin collection dates.
+
+🔹 How to Implement in Your Smart Bin App
+
+You want two integrations:
+
+1. Address Autocomplete System
+
+Options:
+
+Ordnance Survey API (OS Names & AddressBase) → Official but requires a license.
+
+Postcode & Address APIs (Free/Paid alternatives):
+
+getAddress.io
+ (very popular, free tier available)
+
+Postcodes.io
+ (free, open-source, but limited)
+
+Implementation:
+
+// Example: Fetch addresses by postcode using getAddress.io
+async function fetchAddresses(postcode) {
+  const response = await fetch(`https://api.getaddress.io/find/${postcode}?api-key=YOUR_API_KEY`);
+  const data = await response.json();
+  return data.addresses; // returns array of valid addresses
+}
+
+
+Then in your frontend:
+
+Add a search box.
+
+Use onChange to call the API and populate a dropdown with suggestions.
+
+2. Bin Collection Data Scraper/API
+
+Manchester City Council (and other councils) publish bin collection data via:
+
+Official APIs (rare)
+
+Scraping their bin lookup system (like in your screenshot).
+
+Approach:
+
+Once you have the UPRN (unique property reference number), your app can:
+
+Call the council’s system to fetch bin dates.
+
+Or scrape the results page after form submission.
+
+🔹 Architecture for Your Smart Bin App
+
+Frontend
+
+Input fields for Address number, Street, or Postcode.
+
+Autocomplete dropdown linked to an Address API.
+
+Backend (Node.js / Python)
+
+Endpoint /lookup-address that proxies requests to getAddress.io or Postcodes.io.
+
+Endpoint /bin-dates that fetches data from the council site (via API or scraping).
+
+Workflow
+
+User enters postcode.
+
+Dropdown suggests valid addresses.
+
+User selects their exact address.
+
+Backend fetches bin data and shows collection dates in the app.
+
+✅ So in programming terms, the system is:
+An autocomplete address lookup service (powered by AddressBase/LLPG API), tied to a UPRN, which is then used to fetch bin collection dates from the council system.
