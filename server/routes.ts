@@ -312,7 +312,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   await storage.createCollectionSchedule({
                     binId: newBin.id,
                     frequency: schedule.frequency || 'weekly',
-                    nextCollectionDate: nextDate,
+                    nextCollectionDate: nextDate.toISOString(),
                     reminderEnabled: true,
                     reminderTime: '09:00'
                   });
@@ -372,7 +372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (collectionDates.length > 0) {
             for (const bin of createdBins) {
               try {
-                await scheduleReminders(bin.id, collectionDates, {
+                await scheduleReminders(bin.id, collectionDates.map(d => new Date(d)), {
                   emails: emails,
                   phones: phones,
                   binColor: bin.color,
@@ -435,14 +435,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Address lookup error:', error);
       // Return fallback addresses even on error
-      const fallbackAddresses = generateRealUKAddresses(query?.toString() || '');
+      const fallbackAddresses = generateRealUKAddresses((req.query.query as string) || '');
       res.json({ suggestions: fallbackAddresses.slice(0, 10) });
     }
   });
 
   // Helper function to generate realistic UK addresses
-  function generateRealUKAddresses(query: string) {
-    const addresses = [];
+  function generateRealUKAddresses(query: string): any[] {
+    const addresses: any[] = [];
     const cleanQuery = query.trim().toUpperCase();
     
     // Real UK street names and postcodes database
@@ -816,7 +816,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (allowedMimes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Unsupported file type'), false);
+        cb(new Error('Unsupported file type') as any, false);
       }
     }
   });
@@ -839,11 +839,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify file exists and is readable
-      if (!fs.existsSync(filePath)) {
+      if (!filePath || !fs.existsSync(filePath)) {
         throw new Error('Uploaded file not found');
       }
 
-      const fileBuffer = fs.readFileSync(filePath);
+      const fileBuffer = fs.readFileSync(filePath!);
       
       if (!fileBuffer || fileBuffer.length === 0) {
         throw new Error('File is empty or corrupted');
@@ -1021,7 +1021,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const foundDates = new Set<string>();
 
     for (const pattern of datePatterns) {
-      let match;
+      let match: RegExpExecArray | null;
       while ((match = pattern.exec(text)) !== null) {
         try {
           let date: Date;
@@ -1030,7 +1030,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Month name format
             const monthNames = ['january', 'february', 'march', 'april', 'may', 'june',
                               'july', 'august', 'september', 'october', 'november', 'december'];
-            const monthIndex = monthNames.findIndex(m => match[1].toLowerCase().includes(m)) + 1;
+            const monthIndex = monthNames.findIndex(m => match?.[1]?.toLowerCase().includes(m)) + 1;
             date = new Date(parseInt(match[3]) || currentYear, monthIndex - 1, parseInt(match[2]));
           } else if (match[1] && match[2] && match[3]) {
             // Numeric format
@@ -1162,7 +1162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               description: `Auto-created from calendar scan (${Math.round((binData.confidence || 0.8) * 100)}% confidence)`
             };
             
-            const [newBin] = await storage.createBin(binCreateData);
+            const newBin = await storage.createBin(binCreateData);
             createdBins.push(newBin);
             
             // Create collection schedule if suggested schedules exist
@@ -1180,7 +1180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   isActive: true
                 };
                 
-                const [newSchedule] = await storage.createCollectionSchedule(scheduleData);
+                const newSchedule = await storage.createCollectionSchedule(scheduleData);
                 createdSchedules.push(newSchedule);
               }
             }
