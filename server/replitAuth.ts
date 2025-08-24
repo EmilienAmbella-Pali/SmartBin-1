@@ -8,17 +8,18 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  console.warn("REPLIT_DOMAINS not set, using fallback");
-  // Use the actual Replit domain for external access
-  const replSlug = process.env.REPL_SLUG || 'smartbin-app';
-  const replitCluster = process.env.REPLIT_CLUSTER || 'replit';
-  process.env.REPLIT_DOMAINS = `${replSlug}.${replitCluster}.replit.dev`;
+// Get the actual Replit environment variables
+const replId = process.env.REPL_ID;
+const replSlug = process.env.REPL_SLUG;
+const replitCluster = process.env.REPLIT_CLUSTER;
+
+if (!replId || !replSlug) {
+  throw new Error("This app must run on Replit. REPL_ID and REPL_SLUG environment variables are required.");
 }
 
-if (!process.env.REPL_ID) {
-  console.warn("REPL_ID not set, using fallback");
-  process.env.REPL_ID = "fallback-repl-id";
+// Set the proper domain for this Repl
+if (!process.env.REPLIT_DOMAINS) {
+  process.env.REPLIT_DOMAINS = `${replSlug}.${replitCluster || 'replit'}.replit.dev`;
 }
 
 if (!process.env.SESSION_SECRET) {
