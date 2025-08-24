@@ -9,7 +9,18 @@ import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
 if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
+  console.warn("REPLIT_DOMAINS not set, using fallback");
+  process.env.REPLIT_DOMAINS = "localhost:5000";
+}
+
+if (!process.env.REPL_ID) {
+  console.warn("REPL_ID not set, using fallback");
+  process.env.REPL_ID = "fallback-repl-id";
+}
+
+if (!process.env.SESSION_SECRET) {
+  console.warn("SESSION_SECRET not set, using fallback");
+  process.env.SESSION_SECRET = "fallback-session-secret-" + Math.random().toString(36);
 }
 
 const getOidcConfig = memoize(
