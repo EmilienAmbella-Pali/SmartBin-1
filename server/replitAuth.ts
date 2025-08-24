@@ -10,7 +10,10 @@ import { storage } from "./storage";
 
 if (!process.env.REPLIT_DOMAINS) {
   console.warn("REPLIT_DOMAINS not set, using fallback");
-  process.env.REPLIT_DOMAINS = "localhost:5000";
+  // Use the actual Replit domain for external access
+  const replSlug = process.env.REPL_SLUG || 'smartbin-app';
+  const replitCluster = process.env.REPLIT_CLUSTER || 'replit';
+  process.env.REPLIT_DOMAINS = `${replSlug}.${replitCluster}.replit.dev`;
 }
 
 if (!process.env.REPL_ID) {

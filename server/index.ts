@@ -64,11 +64,8 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  server.listen(port, "0.0.0.0", () => {
+    log(`🚀 Server ready for HTTP traffic on 0.0.0.0:${port}`);
+    log(`🌐 App accessible at: https://${process.env.REPL_SLUG || 'your-repl'}.${process.env.REPLIT_CLUSTER || 'replit'}.replit.dev`);
   });
 })();
