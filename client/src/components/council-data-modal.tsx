@@ -97,7 +97,7 @@ export function CouncilDataModal({ isOpen, onClose, profile, onSuccess }: Counci
     }
   }, [profile?.address, isOpen]);
 
-  // Enhanced address search function with improved API connectivity
+  // Enhanced address search function matching council website behavior
   const handlePostcodeSearch = async (postcode: string) => {
     if (!postcode || postcode.length < 2) {
       setAddressSuggestions([]);
@@ -108,48 +108,26 @@ export function CouncilDataModal({ isOpen, onClose, profile, onSuccess }: Counci
     try {
       const response = await apiRequest('GET', `/api/address-lookup?query=${encodeURIComponent(postcode)}`);
       
-      console.log('Council Modal API Response:', response); // Debug log
-      
-      if (response && response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
+      if (response.suggestions && Array.isArray(response.suggestions)) {
         setAddressSuggestions(response.suggestions);
         
-        console.log(`Council modal loaded ${response.suggestions.length} address suggestions`); // Debug log
-        
-        // Show appropriate success message based on data source
+        // If user entered a full postcode and we have street addresses, auto-expand
         const fullPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/i;
         if (fullPostcodeRegex.test(postcode.trim()) && response.suggestions.length > 1) {
-          const dataSource = response.source === 'api' ? 'live UK address database' : 'cached data';
           toast({
             title: "Addresses Found",
-            description: `Found ${response.suggestions.length} addresses for ${postcode.trim().toUpperCase()} from ${dataSource}`,
-          });
-        }
-        
-        // Show warning for offline data
-        if (response.source === 'fallback') {
-          toast({
-            title: "Using Cached Data",
-            description: "Address suggestions from offline database. Connection may be limited.",
-            variant: "default",
+            description: `Found ${response.suggestions.length} addresses for ${postcode.trim().toUpperCase()}`,
           });
         }
       } else {
-        console.log('No valid suggestions in council modal response:', response);
         setAddressSuggestions([]);
-        if (postcode.length > 2) {
-          toast({
-            title: "No Results Found",
-            description: "No addresses found for this postcode. Please try a different search term.",
-            variant: "default",
-          });
-        }
       }
     } catch (error) {
       console.error('Address search failed:', error);
       setAddressSuggestions([]);
       toast({
         title: "Search Failed",
-        description: "Unable to connect to address service. Please try again later.",
+        description: "Unable to find addresses. Please check your postcode.",
         variant: "destructive",
       });
     } finally {

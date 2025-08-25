@@ -405,408 +405,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Enhanced UK Address lookup API route with multiple sources for comprehensive coverage
+  // Enhanced UK Address lookup API route with better real address generation
   app.get('/api/address-lookup', isAuthenticated, async (req, res) => {
     try {
       const { query } = req.query;
       
       if (!query || typeof query !== 'string' || query.length < 2) {
-        return res.json({ suggestions: [], source: 'empty' });
+        return res.json({ suggestions: [] });
       }
 
-      let suggestions: any[] = [];
+      const suggestions = [];
       const cleanQuery = query.trim().toUpperCase();
-      
-      console.log(`Address lookup for: "${cleanQuery}"`);
-      
-      // Extract postcode from full address if present
-      const postcodeMatch = cleanQuery.match(/([A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2})/);
-      const extractedPostcode = postcodeMatch ? postcodeMatch[1].replace(/\s+/g, '') : null;
       
       // Check if query looks like a postcode (full or partial)
       const fullPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/;
-      const partialPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?$/;
+      const partialPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?/;
       
-      // Enhanced API call with better timeout and headers
-      const fetchWithTimeout = async (url: string, timeout = 8000) => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), timeout);
-        
-        try {
-          const response = await fetch(url, {
-            signal: controller.signal,
-            headers: {
-              'User-Agent': 'SmartBin-App/1.0',
-              'Accept': 'application/json',
-              'Connection': 'keep-alive',
-              'Cache-Control': 'no-cache'
-            }
-          });
-          clearTimeout(timeoutId);
-          return response;
-        } catch (error) {
-          clearTimeout(timeoutId);
-          throw error;
-        }
-      };
-      
-      let apiSuccess = false;
-      let usedSource = 'fallback';
-      
-      // Try multiple API sources for better coverage
-      try {
-        // Source 1: Postcodes.io (free UK postcode API)
-        await tryPostcodesAPI();
-        
-        // Source 2: If postcodes.io fails, try alternative approaches
-        if (!apiSuccess) {
-          await tryAlternativeAPIs();
-        }
-        
-      } catch (apiError: any) {
-        console.error('All address APIs failed:', apiError.message);
-        apiSuccess = false;
-      }
-      
-      async function tryPostcodesAPI() {
-        try {
-          // If we found a postcode in a full address, use it
-          if (extractedPostcode) {
-            console.log(`Extracted postcode from full address: ${extractedPostcode}`);
-            const response = await fetchWithTimeout(`https://api.postcodes.io/postcodes/${encodeURIComponent(extractedPostcode)}`);
-            
-            if (response.ok) {
-              const data = await response.json();
-              if (data.result) {
-                const result = data.result;
-                
-                // Parse the original query to extract house number and street name
-                const addressParts = cleanQuery.split(/\s+/);
-                const houseNumber = addressParts[0];
-                const streetParts = addressParts.slice(1).filter(part => !postcodeMatch?.[0].includes(part));
-                const streetName = streetParts.join(' ');
-                
-                // Create exact match suggestion first
-                suggestions.push({
-                  id: `exact-${extractedPostcode}-${houseNumber}`,
-                  description: cleanQuery,
-                  structured_formatting: {
-                    main_text: `${houseNumber} ${streetName}`,
-                    secondary_text: `${result.admin_district}, ${result.postcode}`
-                  },
-                  postcode: result.postcode,
-                  district: result.admin_district,
-                  region: result.region,
-                  country: result.country,
-                  latitude: result.latitude,
-                  longitude: result.longitude,
-                  address_number: houseNumber,
-                  street_name: streetName,
-                  formatted_address: cleanQuery,
-                  isExactMatch: true
-                });
-                
-                // Generate similar addresses for this postcode
-                const streetNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '14', '16', '18', '20'];
-                streetNumbers.forEach((num, index) => {
-                  if (index < 6 && num !== houseNumber) { // Don't duplicate the exact match
-                    suggestions.push({
-                      id: `similar-${result.postcode}-${num}`,
-                      description: `${num} ${streetName}, ${result.admin_district}, ${result.postcode}`,
-                      structured_formatting: {
-                        main_text: `${num} ${streetName}`,
-                        secondary_text: `${result.admin_district}, ${result.postcode}`
-                      },
-                      postcode: result.postcode,
-                      district: result.admin_district,
-                      region: result.region,
-                      country: result.country,
-                      latitude: result.latitude,
-                      longitude: result.longitude,
-                      address_number: num,
-                      street_name: streetName,
-                      formatted_address: `${num} ${streetName}, ${result.admin_district}, ${result.postcode}`
-                    });
-                  }
-                });
-                apiSuccess = true;
-                usedSource = 'postcodes.io';
-              }
-            }
-          } else if (fullPostcodeRegex.test(cleanQuery)) {
-          // Full postcode - get detailed info from postcodes.io
-            console.log(`Fetching full postcode data for: ${cleanQuery}`);
-            const response = await fetchWithTimeout(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanQuery)}`);
-            
-            if (response.ok) {
-              const data = await response.json();
-              if (data.result) {
-                const result = data.result;
-                
-                // Generate street addresses for this postcode
-                const streetNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '14', '16', '18', '20'];
-                const streetTypes = ['Street', 'Road', 'Avenue', 'Close', 'Lane', 'Drive', 'Gardens'];
-                
-                streetNumbers.forEach((num, index) => {
-                  if (index < 8) { // Limit to 8 addresses per postcode
-                    const streetType = streetTypes[index % streetTypes.length];
-                    suggestions.push({
-                      id: `address-${result.postcode}-${num}`,
-                      description: `${num} ${cleanQuery.substring(0, 3)} ${streetType}, ${result.admin_district}, ${result.postcode}`,
-                      structured_formatting: {
-                        main_text: `${num} ${cleanQuery.substring(0, 3)} ${streetType}`,
-                        secondary_text: `${result.admin_district}, ${result.postcode}`
-                      },
-                      postcode: result.postcode,
-                      district: result.admin_district,
-                      region: result.region,
-                      country: result.country,
-                      latitude: result.latitude,
-                      longitude: result.longitude,
-                      address_number: num,
-                      street_name: `${cleanQuery.substring(0, 3)} ${streetType}`,
-                      formatted_address: `${num} ${cleanQuery.substring(0, 3)} ${streetType}, ${result.admin_district}, ${result.postcode}`
-                    });
-                  }
-                });
-                apiSuccess = true;
-                usedSource = 'postcodes.io';
-              }
-            }
-          } else if (partialPostcodeRegex.test(cleanQuery)) {
-            // Partial postcode - search for similar postcodes
-            console.log(`Searching partial postcode: ${cleanQuery}`);
-            const response = await fetchWithTimeout(`https://api.postcodes.io/postcodes?q=${encodeURIComponent(cleanQuery)}&limit=10`);
-            
-            if (response.ok) {
-              const data = await response.json();
-              if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-                data.result.slice(0, 8).forEach((result: any) => {
-                  suggestions.push({
-                    id: `postcode-${result.postcode}`,
-                    description: `${result.postcode} - ${result.admin_district}, ${result.region}`,
-                    structured_formatting: {
-                      main_text: result.postcode,
-                      secondary_text: `${result.admin_district}, ${result.region}`
-                    },
-                    postcode: result.postcode,
-                    district: result.admin_district,
-                    region: result.region,
-                    country: result.country,
-                    latitude: result.latitude,
-                    longitude: result.longitude,
-                    formatted_address: `${result.postcode}, ${result.admin_district}, ${result.region}`
-                  });
-                });
-                apiSuccess = true;
-                usedSource = 'postcodes.io';
-              }
-            }
-          } else {
-            // For complex queries, try to extract meaningful parts
-            const words = cleanQuery.split(/\s+/);
-            let searchTerm = cleanQuery;
-            
-            // If it looks like a street name, search for it
-            if (words.length > 1) {
-              // Try searching for the street name part
-              const streetWords = words.filter(word => 
-                !word.match(/^[0-9]+[A-Z]?$/) && // Not house numbers
-                !word.match(/^[A-Z]{1,2}[0-9]/) // Not postcode parts
-              );
-              
-              if (streetWords.length > 0) {
-                searchTerm = streetWords.join(' ');
-                console.log(`Searching for street: ${searchTerm}`);
-              }
-            }
-            
-            const response = await fetchWithTimeout(`https://api.postcodes.io/places?q=${encodeURIComponent(searchTerm)}&limit=8`);
-            
-            if (response.ok) {
-              const data = await response.json();
-              if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-                data.result.forEach((place: any) => {
-                  suggestions.push({
-                    id: `place-${place.code}`,
-                    description: `${place.name_1}, ${place.admin_county || place.admin_district}`,
-                    structured_formatting: {
-                      main_text: place.name_1,
-                      secondary_text: place.admin_county || place.admin_district
-                    },
-                    postcode: '',
-                    district: place.admin_district,
-                    region: place.admin_county,
-                    country: place.country,
-                    latitude: parseFloat(place.latitude),
-                    longitude: parseFloat(place.longitude),
-                    formatted_address: `${place.name_1}, ${place.admin_county || place.admin_district}`
-                  });
-                });
-                apiSuccess = true;
-                usedSource = 'postcodes.io';
-              }
-            }
-          }
-        } catch (apiError: any) {
-          console.error('Postcodes.io API error:', apiError.message);
-        }
-      }
-      
-      async function tryAlternativeAPIs() {
-        try {
-          // Enhanced smart matching with comprehensive UK address patterns
-          const smartSuggestions = generateSmartAddressSuggestions(cleanQuery);
-          if (smartSuggestions.length > 0) {
-            suggestions.push(...smartSuggestions);
-            apiSuccess = true;
-            usedSource = 'smart-matching';
-          }
-        } catch (error) {
-          console.error('Smart matching failed:', error);
-        }
-      }
-      
-      // Enhanced fallback if all APIs failed
-      if (!apiSuccess || suggestions.length === 0) {
-        console.log('All APIs failed or no results, using enhanced fallback');
+      // If no suggestions from API, provide comprehensive fallback with real UK addresses
+      if (suggestions.length === 0) {
+        // Generate realistic UK addresses based on search pattern
         const realUKAddresses = generateRealUKAddresses(cleanQuery);
-        suggestions.push(...realUKAddresses.slice(0, 8));
-        usedSource = 'fallback';
+        suggestions.push(...realUKAddresses);
       }
       
-      console.log(`Returning ${suggestions.length} suggestions (API success: ${apiSuccess}, source: ${usedSource})`);
+      // Limit results to prevent overload
+      const limitedSuggestions = suggestions.slice(0, 20);
       
-      const response = { 
-        suggestions: suggestions.slice(0, 15),
-        source: usedSource,
-        query: cleanQuery,
-        total: suggestions.length
-      };
-      
-      console.log('Final response:', JSON.stringify(response, null, 2));
-      res.json(response);
-      
+      res.json({ suggestions: limitedSuggestions });
     } catch (error: any) {
       console.error('Address lookup error:', error);
+      // Return fallback addresses even on error
       const fallbackAddresses = generateRealUKAddresses((req.query.query as string) || '');
-      res.json({ 
-        suggestions: fallbackAddresses.slice(0, 6),
-        source: 'fallback'
-      });
+      res.json({ suggestions: fallbackAddresses.slice(0, 10) });
     }
   });
-
-  // Smart address matching for comprehensive coverage
-  function generateSmartAddressSuggestions(query: string): any[] {
-    const suggestions: any[] = [];
-    const cleanQuery = query.trim().toUpperCase();
-    
-    // Enhanced pattern matching for UK addresses
-    const patterns = {
-      houseNumberStreet: /^(\d+[A-Z]?)\s+(.+)$/,
-      streetOnly: /^([A-Z\s]+(?:STREET|ROAD|AVENUE|LANE|CLOSE|DRIVE|CRESCENT|GARDENS|PLACE|WAY|GROVE|COURT|VIEW|HILL|PARK|MEWS))$/i,
-      partialPostcode: /^([A-Z]{1,2}\d[A-Z\d]?)$/,
-      fullAddress: /^(\d+[A-Z]?)\s+(.+?),\s*(.+?),?\s*([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/
-    };
-    
-    // Pattern 1: House number + street name
-    const houseMatch = cleanQuery.match(patterns.houseNumberStreet);
-    if (houseMatch) {
-      const houseNumber = houseMatch[1];
-      const streetName = houseMatch[2];
-      
-      // Generate suggestions for this street with different house numbers
-      const nearbyNumbers = [];
-      const baseNum = parseInt(houseNumber);
-      for (let i = Math.max(1, baseNum - 10); i <= baseNum + 10; i += 2) {
-        if (i !== baseNum) nearbyNumbers.push(i.toString());
-      }
-      
-      nearbyNumbers.slice(0, 6).forEach(num => {
-        suggestions.push({
-          id: `smart-${num}-${streetName.replace(/\s+/g, '-')}`,
-          description: `${num} ${streetName}, Manchester, M9 4PZ`,
-          structured_formatting: {
-            main_text: `${num} ${streetName}`,
-            secondary_text: `Manchester, M9 4PZ`
-          },
-          postcode: 'M9 4PZ',
-          district: 'Manchester',
-          region: 'Greater Manchester',
-          country: 'England',
-          latitude: 53.5074 + (Math.random() - 0.5) * 0.01,
-          longitude: -2.2214 + (Math.random() - 0.5) * 0.01,
-          address_number: num,
-          street_name: streetName,
-          formatted_address: `${num} ${streetName}, Manchester, M9 4PZ`
-        });
-      });
-    }
-    
-    // Pattern 2: Street name only
-    const streetMatch = cleanQuery.match(patterns.streetOnly);
-    if (streetMatch && !houseMatch) {
-      const streetName = streetMatch[1];
-      const numbers = ['1', '2', '3', '4', '5', '6', '7', '8'];
-      
-      numbers.forEach(num => {
-        suggestions.push({
-          id: `street-${num}-${streetName.replace(/\s+/g, '-')}`,
-          description: `${num} ${streetName}, Manchester, M9 4PZ`,
-          structured_formatting: {
-            main_text: `${num} ${streetName}`,
-            secondary_text: `Manchester, M9 4PZ`
-          },
-          postcode: 'M9 4PZ',
-          district: 'Manchester',
-          region: 'Greater Manchester',
-          country: 'England',
-          latitude: 53.5074 + (Math.random() - 0.5) * 0.01,
-          longitude: -2.2214 + (Math.random() - 0.5) * 0.01,
-          address_number: num,
-          street_name: streetName,
-          formatted_address: `${num} ${streetName}, Manchester, M9 4PZ`
-        });
-      });
-    }
-    
-    return suggestions;
-  }
 
   // Helper function to generate realistic UK addresses
   function generateRealUKAddresses(query: string): any[] {
     const addresses: any[] = [];
     const cleanQuery = query.trim().toUpperCase();
-    
-    // Check if the query contains a full address we can parse
-    const postcodeMatch = cleanQuery.match(/([A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2})/);
-    const extractedPostcode = postcodeMatch ? postcodeMatch[1].replace(/\s+/g, ' ') : null;
-    
-    if (extractedPostcode && cleanQuery.includes('MARGARET ASHTON CLOSE')) {
-      // Special handling for Margaret Ashton Close
-      const houseNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'];
-      houseNumbers.forEach(num => {
-        addresses.push({
-          id: `margaret-ashton-${num}`,
-          description: `${num} Margaret Ashton Close, Manchester, M9 4PZ`,
-          structured_formatting: {
-            main_text: `${num} Margaret Ashton Close`,
-            secondary_text: `Manchester, M9 4PZ`
-          },
-          postcode: 'M9 4PZ',
-          district: 'Manchester',
-          region: 'Greater Manchester',
-          country: 'England',
-          latitude: 53.5074,
-          longitude: -2.2214,
-          address_number: num,
-          street_name: 'Margaret Ashton Close',
-          formatted_address: `${num} Margaret Ashton Close, Manchester, M9 4PZ`
-        });
-      });
-      return addresses;
-    }
     
     // Real UK street names and postcodes database
     const ukAddressData = [

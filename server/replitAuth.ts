@@ -53,9 +53,8 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: true,
       maxAge: sessionTtl,
-      sameSite: 'lax'
     },
   });
 }
@@ -88,124 +87,57 @@ export async function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
-  // Development mode: simple mock authentication
-  if (process.env.NODE_ENV === 'development') {
-    console.log("🔧 Running in development mode - using mock authentication");
-    
-    // Simple mock user serialization
-    passport.serializeUser((user: any, cb) => cb(null, user));
-    passport.deserializeUser((user: any, cb) => cb(null, user));
+  const config = await getOidcConfig();
 
-    // Mock login endpoint
-    app.get("/api/login", async (req, res) => {
-      try {
-        // Create a mock user
-        const mockUser = {
-          id: 'dev-user-123',
-          email: 'developer@test.com',
-          firstName: 'Developer',
-          lastName: 'User',
-          profileImageUrl: 'https://via.placeholder.com/150'
-        };
+  const verify: VerifyFunction = async (
+    tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
+    verified: passport.AuthenticateCallback
+  ) => {
+    const user = {};
+    updateUserSession(user, tokens);
+    await upsertUser(tokens.claims());
+    verified(null, user);
+  };
 
-        // Create or update user in database
-        await storage.upsertUser(mockUser);
-
-        // Create session
-        const sessionUser = {
-          claims: {
-            sub: mockUser.id,
-            email: mockUser.email,
-            first_name: mockUser.firstName,
-            last_name: mockUser.lastName,
-            profile_image_url: mockUser.profileImageUrl
-          },
-          expires_at: Math.floor(Date.now() / 1000) + 86400 // 24 hours
-        };
-
-        req.login(sessionUser, (err) => {
-          if (err) {
-            console.error('Login error:', err);
-            return res.status(500).json({ message: 'Login failed' });
-          }
-          res.redirect('/');
-        });
-      } catch (error) {
-        console.error('Auth setup error:', error);
-        res.status(500).json({ message: 'Authentication failed' });
-      }
-    });
-
-    // Mock callback (redirects to login)
-    app.get("/api/callback", (req, res) => {
-      res.redirect("/api/login");
-    });
-
-  } else {
-    // Production mode: full OAuth setup
-    const config = await getOidcConfig();
-
-    const verify: VerifyFunction = async (
-      tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
-      verified: passport.AuthenticateCallback
-    ) => {
-      const user = {};
-      updateUserSession(user, tokens);
-      await upsertUser(tokens.claims());
-      verified(null, user);
-    };
-
-    for (const domain of process.env.REPLIT_DOMAINS!.split(",")) {
-      const strategy = new Strategy(
-        {
-          name: `replitauth:${domain}`,
-          config,
-          scope: "openid email profile offline_access",
-          callbackURL: `https://${domain}/api/callback`,
-        },
-        verify,
-      );
-      passport.use(strategy);
-    }
-
-    passport.serializeUser((user: Express.User, cb) => cb(null, user));
-    passport.deserializeUser((user: Express.User, cb) => cb(null, user));
-
-    app.get("/api/login", (req, res, next) => {
-      const domains = process.env.REPLIT_DOMAINS!.split(",");
-      const strategyName = `replitauth:${domains[0]}`;
-      
-      passport.authenticate(strategyName, {
-        prompt: "login consent",
-        scope: ["openid", "email", "profile", "offline_access"],
-      })(req, res, next);
-    });
-
-    app.get("/api/callback", (req, res, next) => {
-      const domains = process.env.REPLIT_DOMAINS!.split(",");
-      const strategyName = `replitauth:${domains[0]}`;
-      
-      passport.authenticate(strategyName, {
-        successReturnToOrRedirect: "/",
-        failureRedirect: "/api/login",
-      })(req, res, next);
-    });
+  for (const domain of process.env
+    .REPLIT_DOMAINS!.split(",")) {
+    const strategy = new Strategy(
+      {
+        name: `replitauth:${domain}`,
+        config,
+        scope: "openid email profile offline_access",
+        callbackURL: `https://${domain}/api/callback`,
+      },
+      verify,
+    );
+    passport.use(strategy);
   }
 
-  app.get("/api/logout", async (req, res) => {
+  passport.serializeUser((user: Express.User, cb) => cb(null, user));
+  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+
+  app.get("/api/login", (req, res, next) => {
+    passport.authenticate(`replitauth:${req.hostname}`, {
+      prompt: "login consent",
+      scope: ["openid", "email", "profile", "offline_access"],
+    })(req, res, next);
+  });
+
+  app.get("/api/callback", (req, res, next) => {
+    passport.authenticate(`replitauth:${req.hostname}`, {
+      successReturnToOrRedirect: "/",
+      failureRedirect: "/api/login",
+    })(req, res, next);
+  });
+
+  app.get("/api/logout", (req, res) => {
     req.logout(() => {
-      if (process.env.NODE_ENV === 'development') {
-        res.redirect('/');
-      } else {
-        getOidcConfig().then(config => {
-          res.redirect(
-            client.buildEndSessionUrl(config, {
-              client_id: process.env.REPL_ID!,
-              post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-            }).href
-          );
-        });
-      }
+      res.redirect(
+        client.buildEndSessionUrl(config, {
+          client_id: process.env.REPL_ID!,
+          post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
+        }).href
+      );
     });
   });
 }
