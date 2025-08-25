@@ -1,0 +1,84 @@
+I want to upgrade the Profile tab so that when creating or editing a profile, the address input uses a real UK address autocomplete system instead of a mock dropdown.
+
+How the Autocomplete Should Work (Step by Step)
+
+User Starts Typing
+
+In the Profile form, the “Address” field should be a type-ahead text input.
+
+As soon as the user types 3 or more characters, the system should start fetching suggestions.
+
+Live Suggestions
+
+A dropdown should appear below the input with up to 10 suggestions that update dynamically as the user types.
+
+Each suggestion should display the formatted address string (e.g. “10 Downing Street, London, SW1A 2AA”).
+
+Highlight the currently hovered/selected suggestion.
+
+User Selection
+
+When the user clicks on a suggestion (or presses Enter on a highlighted one):
+
+The full address should populate into the input field.
+
+The address data is stored in the form state.
+
+Fallback to Manual Entry
+
+If the API request fails (e.g., no internet, API down, rate limited), allow the user to manually type an address and save it.
+
+Show a toast notification like: “Could not fetch suggestions. Manual entry enabled.”
+
+Data Storage
+
+When the profile is saved, the selected full address string is stored in PostgreSQL in the profiles table.
+
+The address should be validated to ensure it is not empty.
+
+Technical Requirements
+
+Frontend
+
+Use React + TypeScript.
+
+Input and dropdown should use Shadcn/ui components for consistent styling.
+
+Must support keyboard navigation (↑ ↓ Enter) for selecting suggestions.
+
+Must debounce API calls (e.g., 300ms) to avoid spamming the API while typing.
+
+Backend
+
+If using an API that requires a key (Google Places, Ordnance Survey), create a secure Express.js proxy endpoint so the frontend never exposes the key.
+
+If using postcodes.io
+, you may call it directly or through the backend depending on architecture.
+
+Database
+
+Update the profiles table to store the full selected address string.
+
+If necessary, add fields for postcode or council code for integration with the council schedule system later.
+
+Deliverables
+
+Updated ProfileForm component with autocomplete address input.
+
+Dropdown UI for address suggestions (keyboard + mouse support).
+
+Express.js backend endpoint (if needed for API calls).
+
+Database migration/update to ensure full address is stored.
+
+Documentation in /documents/knowledge-base.md explaining:
+
+Which API is used for address lookup.
+
+How the autocomplete UI works.
+
+Fallback behavior for manual entry.
+
+Instructions to Agent
+
+Please implement this autocomplete system exactly as described above. Stop after this feature is working and create a checkpoint.
