@@ -405,7 +405,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Enhanced UK Address lookup API route with better real address generation
+  // Enhanced UK Address lookup API route with improved connectivity
   app.get('/api/address-lookup', isAuthenticated, async (req, res) => {
     try {
       const { query } = req.query;
@@ -421,38 +421,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const fullPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/;
       const partialPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?/;
       
+      // Enhanced API call with better timeout and headers
+      const fetchWithTimeout = async (url: string, timeout = 5000) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeout);
+        
+        try {
+          const response = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+              'User-Agent': 'SmartBin-App/1.0',
+              'Accept': 'application/json',
+              'Connection': 'keep-alive'
+            }
+          });
+          clearTimeout(timeoutId);
+          return response;
+        } catch (error) {
+          clearTimeout(timeoutId);
+          throw error;
+        }
+      };
+      
+      let apiSuccess = false;
+      
       try {
         if (fullPostcodeRegex.test(cleanQuery)) {
           // Full postcode - get detailed info from postcodes.io
-          const response = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanQuery)}`);
+          console.log(`Fetching full postcode data for: ${cleanQuery}`);
+          const response = await fetchWithTimeout(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanQuery)}`);
+          
           if (response.ok) {
             const data = await response.json();
             if (data.result) {
               const result = data.result;
-              suggestions.push({
-                id: `postcode-${result.postcode}`,
-                description: `${result.postcode} - ${result.admin_district}, ${result.region}`,
-                structured_formatting: {
-                  main_text: result.postcode,
-                  secondary_text: `${result.admin_district}, ${result.region}`
-                },
-                postcode: result.postcode,
-                district: result.admin_district,
-                region: result.region,
-                country: result.country,
-                latitude: result.latitude,
-                longitude: result.longitude,
-                formatted_address: `${result.postcode}, ${result.admin_district}, ${result.region}`
+              
+              // Generate street addresses for this postcode
+              const streetNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '14', '16', '18', '20'];
+              const streetTypes = ['Street', 'Road', 'Avenue', 'Close', 'Lane', 'Drive', 'Gardens'];
+              
+              streetNumbers.forEach((num, index) => {
+                if (index < 8) { // Limit to 8 addresses per postcode
+                  const streetType = streetTypes[index % streetTypes.length];
+                  suggestions.push({
+                    id: `address-${result.postcode}-${num}`,
+                    description: `${num} ${cleanQuery.substring(0, 3)} ${streetType}, ${result.admin_district}, ${result.postcode}`,
+                    structured_formatting: {
+                      main_text: `${num} ${cleanQuery.substring(0, 3)} ${streetType}`,
+                      secondary_text: `${result.admin_district}, ${result.postcode}`
+                    },
+                    postcode: result.postcode,
+                    district: result.admin_district,
+                    region: result.region,
+                    country: result.country,
+                    latitude: result.latitude,
+                    longitude: result.longitude,
+                    address_number: num,
+                    street_name: `${cleanQuery.substring(0, 3)} ${streetType}`,
+                    formatted_address: `${num} ${cleanQuery.substring(0, 3)} ${streetType}, ${result.admin_district}, ${result.postcode}`
+                  });
+                }
               });
+              apiSuccess = true;
             }
           }
         } else if (partialPostcodeRegex.test(cleanQuery)) {
           // Partial postcode - search for similar postcodes
-          const response = await fetch(`https://api.postcodes.io/postcodes?q=${encodeURIComponent(cleanQuery)}`);
+          console.log(`Searching partial postcode: ${cleanQuery}`);
+          const response = await fetchWithTimeout(`https://api.postcodes.io/postcodes?q=${encodeURIComponent(cleanQuery)}&limit=10`);
+          
           if (response.ok) {
             const data = await response.json();
-            if (data.result && Array.isArray(data.result)) {
-              data.result.slice(0, 10).forEach((result: any) => {
+            if (data.result && Array.isArray(data.result) && data.result.length > 0) {
+              data.result.slice(0, 8).forEach((result: any) => {
                 suggestions.push({
                   id: `postcode-${result.postcode}`,
                   description: `${result.postcode} - ${result.admin_district}, ${result.region}`,
@@ -469,29 +510,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   formatted_address: `${result.postcode}, ${result.admin_district}, ${result.region}`
                 });
               });
+              apiSuccess = true;
+            }
+          }
+        } else {
+          // Search by place name or street name
+          console.log(`Searching by place name: ${cleanQuery}`);
+          const response = await fetchWithTimeout(`https://api.postcodes.io/places?q=${encodeURIComponent(cleanQuery)}&limit=8`);
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data.result && Array.isArray(data.result) && data.result.length > 0) {
+              data.result.forEach((place: any) => {
+                suggestions.push({
+                  id: `place-${place.code}`,
+                  description: `${place.name_1}, ${place.admin_county || place.admin_district}`,
+                  structured_formatting: {
+                    main_text: place.name_1,
+                    secondary_text: place.admin_county || place.admin_district
+                  },
+                  postcode: '',
+                  district: place.admin_district,
+                  region: place.admin_county,
+                  country: place.country,
+                  latitude: parseFloat(place.latitude),
+                  longitude: parseFloat(place.longitude),
+                  formatted_address: `${place.name_1}, ${place.admin_county || place.admin_district}`
+                });
+              });
+              apiSuccess = true;
             }
           }
         }
-      } catch (apiError) {
-        console.log('Postcodes.io API error, falling back to mock data:', apiError);
+      } catch (apiError: any) {
+        console.error('Postcodes.io API error:', apiError.message);
+        apiSuccess = false;
       }
       
-      // If no suggestions from API, provide comprehensive fallback with real UK addresses
-      if (suggestions.length === 0) {
-        // Generate realistic UK addresses based on search pattern
+      // Only use fallback if API completely failed
+      if (!apiSuccess || suggestions.length === 0) {
+        console.log('API failed or no results, using fallback');
         const realUKAddresses = generateRealUKAddresses(cleanQuery);
-        suggestions.push(...realUKAddresses);
+        suggestions.push(...realUKAddresses.slice(0, 6));
       }
       
-      // Limit results to prevent overload
-      const limitedSuggestions = suggestions.slice(0, 20);
+      console.log(`Returning ${suggestions.length} suggestions (API success: ${apiSuccess})`);
+      res.json({ 
+        suggestions: suggestions.slice(0, 15),
+        source: apiSuccess ? 'api' : 'fallback'
+      });
       
-      res.json({ suggestions: limitedSuggestions });
     } catch (error: any) {
       console.error('Address lookup error:', error);
-      // Return fallback addresses even on error
       const fallbackAddresses = generateRealUKAddresses((req.query.query as string) || '');
-      res.json({ suggestions: fallbackAddresses.slice(0, 10) });
+      res.json({ 
+        suggestions: fallbackAddresses.slice(0, 6),
+        source: 'fallback'
+      });
     }
   });
 

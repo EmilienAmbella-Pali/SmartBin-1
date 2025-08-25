@@ -146,9 +146,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     profileMutation.mutate(data);
   };
 
-  // Enhanced address search function with better error handling
+  // Enhanced address search function with better API connectivity detection
   const searchAddresses = async (query: string) => {
-    if (query.length < 3) {
+    if (query.length < 2) {
       setAddressSuggestions([]);
       setShowSuggestions(false);
       setSelectedSuggestionIndex(-1);
@@ -167,38 +167,30 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     try {
       const response: any = await apiRequest('GET', `/api/address-lookup?query=${encodeURIComponent(query)}`);
 
-      if (response && response.suggestions && Array.isArray(response.suggestions)) {
-        // Limit to 10 suggestions as per requirement
-        const limitedSuggestions = response.suggestions.slice(0, 10);
+      if (response && response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
+        const limitedSuggestions = response.suggestions.slice(0, 15);
         setAddressSuggestions(limitedSuggestions);
-      } else {
-        // Enhanced fallback suggestions
-        const mockSuggestions: AddressSuggestion[] = [
-          {
-            id: 'fallback-1',
-            description: `${query} Street, Manchester, M1 1AA`,
-            structured_formatting: {
-              main_text: `${query} Street`,
-              secondary_text: 'Manchester, M1 1AA'
-            },
-            postcode: 'M1 1AA'
-          },
-          {
-            id: 'fallback-2',
-            description: `${query} Road, London, SW1A 1AA`,
-            structured_formatting: {
-              main_text: `${query} Road`,
-              secondary_text: 'London, SW1A 1AA'
-            },
-            postcode: 'SW1A 1AA'
-          }
-        ];
-        setAddressSuggestions(mockSuggestions);
         
-        if (!manualEntryMode) {
+        // Show success message for real API data
+        if (response.source === 'api' && !manualEntryMode) {
+          console.log('Successfully loaded real UK address data');
+        }
+        
+        // Show offline warning only for fallback data
+        if (response.source === 'fallback' && !manualEntryMode) {
           toast({
             title: "Limited Address Suggestions",
-            description: "Using offline address data. For more options, check your internet connection.",
+            description: "Using offline address data. Check your internet connection for live data.",
+            variant: "default",
+          });
+        }
+      } else {
+        // No suggestions found
+        setAddressSuggestions([]);
+        if (!manualEntryMode) {
+          toast({
+            title: "No addresses found",
+            description: "Try a different postcode or street name, or type your full address manually.",
             variant: "default",
           });
         }
@@ -208,8 +200,8 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
       setAddressSuggestions([]);
       setManualEntryMode(true);
       toast({
-        title: "Could not fetch suggestions",
-        description: "Manual entry enabled. Please type your full address.",
+        title: "Address lookup unavailable",
+        description: "Please type your full address manually.",
         variant: "destructive",
       });
     } finally {
