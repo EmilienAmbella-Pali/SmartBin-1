@@ -43,6 +43,10 @@ export const profiles = pgTable("profiles", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   name: varchar("name").notNull(),
   address: text("address").notNull(),
+  postcode: varchar("postcode"),
+  district: varchar("district"),
+  region: varchar("region"),
+  councilName: varchar("council_name"),
   type: varchar("type").notNull().default('main'), // main, secondary, commercial
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),

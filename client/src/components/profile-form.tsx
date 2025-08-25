@@ -27,6 +27,9 @@ function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (..
 const profileFormSchema = z.object({
   address: z.string().min(1, "Address is required"),
   description: z.string().optional(),
+  postcode: z.string().optional(),
+  district: z.string().optional(),
+  region: z.string().optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileFormSchema>;
@@ -63,6 +66,8 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loadingAddresses, setLoadingAddresses] = useState(false);
   const [addressInput, setAddressInput] = useState('');
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+  const [manualEntryMode, setManualEntryMode] = useState(false);
 
   const {
     register,
@@ -76,6 +81,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     defaultValues: {
       address: editingProfile?.address || '',
       description: '',
+      postcode: editingProfile?.postcode || '',
+      district: editingProfile?.district || '',
+      region: editingProfile?.region || '',
     }
   });
 
@@ -84,6 +92,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     if (editingProfile) {
       setValue('address', editingProfile.address);
       setValue('description', '');
+      setValue('postcode', editingProfile.postcode || '');
+      setValue('district', editingProfile.district || '');
+      setValue('region', editingProfile.region || '');
       setAddressInput(editingProfile.address);
     } else {
       reset();
@@ -135,52 +146,62 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     profileMutation.mutate(data);
   };
 
-  // Address search function with better error handling and debouncing
+  // Enhanced address search function with better API connectivity detection
   const searchAddresses = async (query: string) => {
-    if (query.length < 3) {
+    if (query.length < 2) {
       setAddressSuggestions([]);
       setShowSuggestions(false);
+      setSelectedSuggestionIndex(-1);
       return;
+    }
+
+    // Exit manual entry mode when user starts typing again
+    if (manualEntryMode) {
+      setManualEntryMode(false);
     }
 
     setLoadingAddresses(true);
     setShowSuggestions(true);
+    setSelectedSuggestionIndex(-1);
 
     try {
       const response: any = await apiRequest('GET', `/api/address-lookup?query=${encodeURIComponent(query)}`);
 
-      if (response && response.suggestions && Array.isArray(response.suggestions)) {
-        setAddressSuggestions(response.suggestions);
+      if (response && response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
+        const limitedSuggestions = response.suggestions.slice(0, 15);
+        setAddressSuggestions(limitedSuggestions);
+        
+        // Show success message for real API data
+        if (response.source === 'api' && !manualEntryMode) {
+          console.log('Successfully loaded real UK address data');
+        }
+        
+        // Show offline warning only for fallback data
+        if (response.source === 'fallback' && !manualEntryMode) {
+          toast({
+            title: "Limited Address Suggestions",
+            description: "Using offline address data. Check your internet connection for live data.",
+            variant: "default",
+          });
+        }
       } else {
-        // Fallback to mock suggestions with better UK address patterns
-        const mockSuggestions: AddressSuggestion[] = [
-          {
-            id: 'mock-1',
-            description: `${query.toUpperCase()} - Sample Address 1, Manchester, UK`,
-            structured_formatting: {
-              main_text: `${query.charAt(0).toUpperCase() + query.slice(1)} Street`,
-              secondary_text: 'Manchester, UK'
-            },
-            postcode: 'M1 1AA'
-          },
-          {
-            id: 'mock-2',
-            description: `${query.toUpperCase()} - Sample Address 2, London, UK`,
-            structured_formatting: {
-              main_text: `${query.charAt(0).toUpperCase() + query.slice(1)} Road`,
-              secondary_text: 'London, UK'
-            },
-            postcode: 'SW1A 1AA'
-          }
-        ];
-        setAddressSuggestions(mockSuggestions);
+        // No suggestions found
+        setAddressSuggestions([]);
+        if (!manualEntryMode) {
+          toast({
+            title: "No addresses found",
+            description: "Try a different postcode or street name, or type your full address manually.",
+            variant: "default",
+          });
+        }
       }
     } catch (error) {
       console.error('Address search failed:', error);
       setAddressSuggestions([]);
+      setManualEntryMode(true);
       toast({
-        title: "Address Search Failed",
-        description: "Unable to search addresses. Please try typing your full address.",
+        title: "Address lookup unavailable",
+        description: "Please type your full address manually.",
         variant: "destructive",
       });
     } finally {
@@ -194,14 +215,60 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
   const handleAddressInput = (value: string) => {
     setAddressInput(value);
     setValue('address', value);
+    setSelectedSuggestionIndex(-1);
     debouncedSearchAddresses(value);
+  };
+
+  // Keyboard navigation handler
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!showSuggestions || addressSuggestions.length === 0) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setSelectedSuggestionIndex(prev => 
+          prev < addressSuggestions.length - 1 ? prev + 1 : 0
+        );
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setSelectedSuggestionIndex(prev => 
+          prev > 0 ? prev - 1 : addressSuggestions.length - 1
+        );
+        break;
+      case 'Enter':
+        e.preventDefault();
+        if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < addressSuggestions.length) {
+          selectAddress(addressSuggestions[selectedSuggestionIndex]);
+        }
+        break;
+      case 'Escape':
+        e.preventDefault();
+        setShowSuggestions(false);
+        setSelectedSuggestionIndex(-1);
+        break;
+    }
   };
 
   const selectAddress = (suggestion: AddressSuggestion) => {
     setAddressInput(suggestion.description);
     setValue('address', suggestion.description);
+    
+    // Store additional address fields if available (for enhanced address data)
+    if (suggestion.postcode) {
+      setValue('postcode', suggestion.postcode);
+    }
+    if (suggestion.district) {
+      setValue('district', suggestion.district);
+    }
+    if (suggestion.region) {
+      setValue('region', suggestion.region);
+    }
+    
     setShowSuggestions(false);
     setAddressSuggestions([]);
+    setSelectedSuggestionIndex(-1);
+    setManualEntryMode(false);
   };
 
   return (
@@ -234,6 +301,7 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
                 id="address"
                 value={addressInput}
                 onChange={(e) => handleAddressInput(e.target.value)}
+                onKeyDown={handleKeyDown}
                 placeholder="Start typing your address or postcode..."
                 className="mt-2 pr-10"
                 data-testid="input-profile-address"
@@ -248,8 +316,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
             {showSuggestions && addressSuggestions.length > 0 && (
               <div className="absolute z-50 w-full mt-1 bg-white border-2 border-blue-500 rounded-lg shadow-xl max-h-72 overflow-hidden">
                 {/* Header */}
-                <div className="bg-blue-600 text-white px-4 py-2 text-sm font-medium">
-                  Please select your address:
+                <div className="bg-blue-600 text-white px-4 py-2 text-sm font-medium flex items-center justify-between">
+                  <span>Please select your address:</span>
+                  <span className="text-xs text-blue-200">↑↓ to navigate, Enter to select, Esc to close</span>
                 </div>
                 
                 {/* Address List */}
@@ -258,7 +327,12 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
                     <div
                       key={suggestion.id}
                       onClick={() => selectAddress(suggestion)}
-                      className="px-4 py-3 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors duration-150"
+                      onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                      className={`px-4 py-3 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors duration-150 ${
+                        index === selectedSuggestionIndex 
+                          ? 'bg-blue-50 border-l-4 border-l-blue-500' 
+                          : 'hover:bg-gray-50'
+                      }`}
                       data-testid={`address-suggestion-${suggestion.id}`}
                     >
                       <div className="font-semibold text-gray-900 text-base leading-tight">
@@ -271,34 +345,40 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
                   ))}
                 </div>
                 
-                {/* Footer with result count */}
-                {addressSuggestions.length >= 20 && (
-                  <div className="bg-gray-50 px-4 py-2 text-xs text-gray-600 border-t">
-                    Showing first 20 results. Refine your search for more specific results.
-                  </div>
-                )}
-                
-                {/* Close button */}
-                <div className="bg-gray-50 px-4 py-2 border-t">
-                  <button
-                    onClick={() => {
-                      setShowSuggestions(false);
-                      setAddressSuggestions([]);
-                    }}
-                    className="text-xs text-gray-500 hover:text-gray-700"
-                  >
-                    Close suggestions
-                  </button>
+                {/* Footer with status info */}
+                <div className="px-4 py-2 bg-gray-50 border-t text-xs text-gray-500 flex items-center justify-between">
+                  <span>{addressSuggestions.length} address{addressSuggestions.length === 1 ? '' : 'es'} found</span>
+                  {manualEntryMode && (
+                    <span className="text-orange-600 font-medium">Manual entry mode</span>
+                  )}
                 </div>
+              </div>
+            )}
+
+            {/* Loading state when searching */}
+            {loadingAddresses && showSuggestions && (
+              <div className="absolute z-50 w-full mt-1 bg-white border-2 border-blue-300 rounded-lg shadow-lg">
+                <div className="px-4 py-3 text-center">
+                  <Loader2 className="inline-block w-4 h-4 animate-spin mr-2 text-blue-500" />
+                  <span className="text-sm text-gray-600">Searching UK addresses...</span>
+                </div>
+              </div>
+            )}
+            
+            {/* Manual entry mode indicator */}
+            {manualEntryMode && (
+              <div className="mt-2 text-sm text-orange-600 bg-orange-50 px-3 py-2 rounded-md border border-orange-200">
+                ⚠️ Manual entry mode: Address suggestions unavailable. Please type your full address.
               </div>
             )}
 
             {errors.address && (
               <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>
             )}
-
+            
+            {/* Address validation help text */}
             <p className="text-xs text-gray-500 mt-2">
-              🇬🇧 Powered by Postcodes.io - Real UK address data
+              Start typing a UK postcode (e.g., M1 1AA, SW1A 1AA) or street address for suggestions
             </p>
           </div>
 
