@@ -414,12 +414,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ suggestions: [] });
       }
 
-      const suggestions = [];
+      let suggestions: any[] = [];
       const cleanQuery = query.trim().toUpperCase();
       
       // Check if query looks like a postcode (full or partial)
       const fullPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/;
       const partialPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?/;
+      
+      try {
+        if (fullPostcodeRegex.test(cleanQuery)) {
+          // Full postcode - get detailed info from postcodes.io
+          const response = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanQuery)}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.result) {
+              const result = data.result;
+              suggestions.push({
+                id: `postcode-${result.postcode}`,
+                description: `${result.postcode} - ${result.admin_district}, ${result.region}`,
+                structured_formatting: {
+                  main_text: result.postcode,
+                  secondary_text: `${result.admin_district}, ${result.region}`
+                },
+                postcode: result.postcode,
+                district: result.admin_district,
+                region: result.region,
+                country: result.country,
+                latitude: result.latitude,
+                longitude: result.longitude,
+                formatted_address: `${result.postcode}, ${result.admin_district}, ${result.region}`
+              });
+            }
+          }
+        } else if (partialPostcodeRegex.test(cleanQuery)) {
+          // Partial postcode - search for similar postcodes
+          const response = await fetch(`https://api.postcodes.io/postcodes?q=${encodeURIComponent(cleanQuery)}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.result && Array.isArray(data.result)) {
+              data.result.slice(0, 10).forEach((result: any) => {
+                suggestions.push({
+                  id: `postcode-${result.postcode}`,
+                  description: `${result.postcode} - ${result.admin_district}, ${result.region}`,
+                  structured_formatting: {
+                    main_text: result.postcode,
+                    secondary_text: `${result.admin_district}, ${result.region}`
+                  },
+                  postcode: result.postcode,
+                  district: result.admin_district,
+                  region: result.region,
+                  country: result.country,
+                  latitude: result.latitude,
+                  longitude: result.longitude,
+                  formatted_address: `${result.postcode}, ${result.admin_district}, ${result.region}`
+                });
+              });
+            }
+          }
+        }
+      } catch (apiError) {
+        console.log('Postcodes.io API error, falling back to mock data:', apiError);
+      }
       
       // If no suggestions from API, provide comprehensive fallback with real UK addresses
       if (suggestions.length === 0) {

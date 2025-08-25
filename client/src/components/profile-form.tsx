@@ -27,6 +27,9 @@ function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (..
 const profileFormSchema = z.object({
   address: z.string().min(1, "Address is required"),
   description: z.string().optional(),
+  postcode: z.string().optional(),
+  district: z.string().optional(),
+  region: z.string().optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileFormSchema>;
@@ -76,6 +79,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     defaultValues: {
       address: editingProfile?.address || '',
       description: '',
+      postcode: editingProfile?.postcode || '',
+      district: editingProfile?.district || '',
+      region: editingProfile?.region || '',
     }
   });
 
@@ -84,6 +90,9 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     if (editingProfile) {
       setValue('address', editingProfile.address);
       setValue('description', '');
+      setValue('postcode', editingProfile.postcode || '');
+      setValue('district', editingProfile.district || '');
+      setValue('region', editingProfile.region || '');
       setAddressInput(editingProfile.address);
     } else {
       reset();
@@ -200,6 +209,18 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
   const selectAddress = (suggestion: AddressSuggestion) => {
     setAddressInput(suggestion.description);
     setValue('address', suggestion.description);
+    
+    // Store additional address fields if available (for enhanced address data)
+    if (suggestion.postcode) {
+      setValue('postcode', suggestion.postcode);
+    }
+    if (suggestion.district) {
+      setValue('district', suggestion.district);
+    }
+    if (suggestion.region) {
+      setValue('region', suggestion.region);
+    }
+    
     setShowSuggestions(false);
     setAddressSuggestions([]);
   };

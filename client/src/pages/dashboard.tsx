@@ -162,7 +162,7 @@ export default function Dashboard() {
       }
 
       // Fetch council bin data
-      const councilResponse = await apiRequest('GET', `/api/council-bin-data?postcode=${encodeURIComponent(postcode)}&address=${encodeURIComponent(profile.address)}`);
+      const councilResponse: any = await apiRequest('GET', `/api/council-bin-data?postcode=${encodeURIComponent(postcode)}&address=${encodeURIComponent(profile.address)}`);
 
       // Validate response
       if (!councilResponse || !councilResponse.bins || !Array.isArray(councilResponse.bins)) {

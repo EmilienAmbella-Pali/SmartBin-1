@@ -1,0 +1,186 @@
+Here is the current SmartBin app description:
+[i asked assistant to give a description of my app so far
+
+SmartBin - Waste Collection Management App
+Overview
+SmartBin is a comprehensive web application designed to help households and organizations efficiently manage waste bin collections. The system is built with a modern tech stack including React/TypeScript frontend, Express.js backend, PostgreSQL database, and is designed to run on Replit with full internationalization support.
+
+Current Features
+🔐 Authentication System
+Multi-provider OAuth: Google, GitHub, Replit, Twitter/X, and Facebook authentication
+Mock development mode: Automatic fallback for development environment
+Session management: Secure session handling with PostgreSQL storage
+User profiles: Support for user information including email, name, and profile images
+🏠 Multi-Profile Management
+Household profiles: Users can create multiple profiles for different properties
+Profile types: Support for main home, secondary home, and commercial properties
+Address management: Full UK address support with autocomplete functionality
+Profile switching: Easy switching between different household profiles
+🗑️ Comprehensive Bin Management
+Multiple bin types: Support for 8 different bin colors (blue, brown, green, black, yellow, pink, orange, purple)
+Waste categorization: General waste, recycling, food waste, garden waste, clinical waste, mixed metal, etc.
+Bin creation: Manual bin creation with detailed configuration options
+Bin editing/deletion: Full CRUD operations for bin management
+📅 Advanced Scheduling System
+Flexible scheduling: Weekly, fortnightly, and monthly collection schedules
+Custom dates: Support for irregular collection schedules
+Next collection tracking: Automatic calculation of next collection dates
+Calendar integration: Google Calendar-style interface for viewing collections
+🔔 Notification System
+Multi-channel notifications: Email and SMS support
+Contact management: Multiple email addresses and phone numbers per profile
+Reminder settings: Configurable reminder times and preferences
+Automated notifications: Day-before and collection-day reminders
+📱 AI-Powered Calendar Scanning
+OCR technology: Uses Tesseract.js for text recognition from images
+Multi-format support: JPEG, PNG, GIF, PDF file support
+Intelligent parsing: Automatically detects bin colors, types, and collection dates
+Batch bin creation: Creates multiple bins from a single calendar scan
+Schedule extraction: Automatically generates collection schedules from scanned data
+🏛️ Council Data Integration
+UK postcode lookup: Integration with postcodes.io API for council information
+Council-specific data: Realistic bin collection data based on actual UK council patterns
+Address validation: Full UK address validation and formatting
+Regional variations: Different bin types and schedules for different councils
+🌍 Internationalization (i18n)
+Multi-language support: English, French, Spanish, and Chinese
+Language switching: Real-time language switching with flag indicators
+Localized content: All UI text, messages, and notifications are translatable
+Regional formatting: Date and time formatting based on language selection
+🎨 Modern UI/UX
+Responsive design: Mobile-first design that works across all devices
+Color-coded bins: Visual bin representation with standard UK colors
+Interactive calendar: Monthly and weekly views for collection schedules
+Modal workflows: Streamlined user flows for bin creation and scanning
+Toast notifications: Real-time feedback for user actions
+📊 Data Management
+PostgreSQL database: Robust data storage with Drizzle ORM
+Relational data: Proper relationships between users, profiles, bins, and schedules
+Data validation: Zod schema validation for all API endpoints
+Error handling: Comprehensive error handling and user feedback
+🔧 Technical Features
+File upload: Secure file handling for calendar scanning
+Image processing: Canvas-based image manipulation for camera capture
+API architecture: RESTful API with proper error handling
+Development tools: Hot reloading, TypeScript support, and comprehensive logging
+Current User Workflow
+Authentication: User signs in via OAuth providers or mock development mode
+Profile Selection: Choose or create a household profile
+Bin Management: Add bins manually, scan paper calendars, or use council data
+Schedule Configuration: Set up collection schedules with notification preferences
+Calendar View: View upcoming collections in calendar format
+Notifications: Receive automated reminders via email/SMS
+Technical Architecture
+Frontend: React 18 + TypeScript + Vite + Tailwind CSS
+Backend: Express.js + TypeScript + Drizzle ORM
+Database: PostgreSQL with session storage
+Authentication: Custom OAuth implementation with multiple providers
+File Processing: Multer + Tesseract.js for OCR
+UI Components: Shadcn/ui component library
+Deployment: Replit-optimized with proper port binding (0.0.0.0:5000)
+The app is currently running in development mode with mock authentication enabled, making it easy to test all features without requiring actual OAuth setup. All major features are functional and the app provides a complete waste collection management solution for UK households.
+I want to upgrade the Profile address system and connect it to the “Use Profile Address” button on the main page.
+
+Goal
+
+Replace the current mock address dropdown on the Profile tab with a real UK address autocomplete system.
+
+When a profile has a stored address, the “Use Profile Address” button on the main page should:
+
+Look up the profile’s address/postcode.
+
+Query a real UK council/bin schedule source.
+
+Import the correct bin collection schedule (dates + bin colours).
+
+Display that schedule in the calendar UI.
+
+Requirements
+Address Autocomplete (Profile Tab)
+
+Use a real UK address API:
+
+Option A: Free postcodes.io
+ (postcode lookup).
+
+Option B: Richer API (Google Places or Ordnance Survey) for full address search.
+
+Frontend: Replace mock dropdown with a React + TypeScript type-ahead input using Shadcn components.
+
+Backend: If an API key is required, create a secure Express.js proxy endpoint.
+
+Database: Store the selected full address string in the profiles table.
+
+Fallback: If API fails, allow manual entry of an address.
+
+Use Profile Address (Main Page)
+
+On click:
+
+Fetch the stored profile address.
+
+Call backend endpoint to look up council based on the address/postcode.
+
+Retrieve that council’s bin schedule data (start with postcodes.io for council lookup, then extend to real council APIs if available).
+
+Save the imported bin schedule to PostgreSQL, linked to the profile.
+
+Update the calendar UI to show the schedule with correct bin colours/dates.
+
+Show success/error feedback in the UI.
+
+Maintain compatibility with manual bin creation and OCR scanning features.
+
+If API fails, show error and allow user to fall back to manual setup.
+
+Deliverables
+
+Frontend:
+
+Updated ProfileForm with real address autocomplete.
+
+Updated “Use Profile Address” button logic to fetch and display schedules.
+
+Backend:
+
+Endpoint for address search/autocomplete.
+
+Endpoint for council/schedule lookup.
+
+Secure handling of API keys (if required).
+
+Database:
+
+Store full profile addresses.
+
+Store imported bin schedules linked to profiles.
+
+Migration scripts if new fields are needed.
+
+Calendar Integration:
+
+Automatically display imported schedules in existing calendar UI.
+
+Correctly apply bin colours/types.
+
+Documentation:
+
+Update /documents/knowledge-base.md with details of:
+
+Address autocomplete system.
+
+How “Use Profile Address” integrates with council data.
+
+Fallback/error handling.
+
+Instructions to Agent
+
+Please implement this feature set step by step. After completing the integration, stop and create a checkpoint before moving on to other tasks.
+
+✅ This prompt does three things for you:
+
+Covers autocomplete and use address workflows in one flow.
+
+Makes sure backend/frontend/database are all included.
+
+Explicitly asks for a checkpoint so you don’t get runaway edits.
