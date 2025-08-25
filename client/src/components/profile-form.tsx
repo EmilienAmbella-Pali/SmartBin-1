@@ -167,9 +167,13 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
     try {
       const response: any = await apiRequest('GET', `/api/address-lookup?query=${encodeURIComponent(query)}`);
 
+      console.log('Address API Response:', response); // Debug log
+      
       if (response && response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
         const limitedSuggestions = response.suggestions.slice(0, 15);
         setAddressSuggestions(limitedSuggestions);
+        
+        console.log(`Loaded ${limitedSuggestions.length} address suggestions`); // Debug log
         
         // Show success message for real API data
         if (response.source === 'api' && !manualEntryMode) {
@@ -185,9 +189,12 @@ export function ProfileForm({ isOpen, onClose, onSuccess, editingProfile }: Prof
           });
         }
       } else {
+        // Debug failed response
+        console.log('No valid suggestions in response:', response);
+        
         // No suggestions found
         setAddressSuggestions([]);
-        if (!manualEntryMode) {
+        if (!manualEntryMode && query.length > 2) {
           toast({
             title: "No addresses found",
             description: "Try a different postcode or street name, or type your full address manually.",

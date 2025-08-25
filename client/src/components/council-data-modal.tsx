@@ -108,8 +108,12 @@ export function CouncilDataModal({ isOpen, onClose, profile, onSuccess }: Counci
     try {
       const response = await apiRequest('GET', `/api/address-lookup?query=${encodeURIComponent(postcode)}`);
       
-      if (response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
+      console.log('Council Modal API Response:', response); // Debug log
+      
+      if (response && response.suggestions && Array.isArray(response.suggestions) && response.suggestions.length > 0) {
         setAddressSuggestions(response.suggestions);
+        
+        console.log(`Council modal loaded ${response.suggestions.length} address suggestions`); // Debug log
         
         // Show appropriate success message based on data source
         const fullPostcodeRegex = /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/i;
@@ -130,12 +134,15 @@ export function CouncilDataModal({ isOpen, onClose, profile, onSuccess }: Counci
           });
         }
       } else {
+        console.log('No valid suggestions in council modal response:', response);
         setAddressSuggestions([]);
-        toast({
-          title: "No Results Found",
-          description: "No addresses found for this postcode. Please try a different search term.",
-          variant: "default",
-        });
+        if (postcode.length > 2) {
+          toast({
+            title: "No Results Found",
+            description: "No addresses found for this postcode. Please try a different search term.",
+            variant: "default",
+          });
+        }
       }
     } catch (error) {
       console.error('Address search failed:', error);
